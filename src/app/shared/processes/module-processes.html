@@ -1,0 +1,68 @@
+<div id="container" class="container">
+  <div id="module-processes-strip" class="e-grid">
+    <ejs-toolbar [items]="stripToolbar"></ejs-toolbar>
+  </div>
+
+  <div class="processes-frames">
+    <fieldset class="processes-frame processes-frame--process">
+      <legend>Procesos</legend>
+      <ejs-dropdownlist
+        cssClass="processes-picker"
+        [dataSource]="processes"
+        [fields]="processFields"
+        [value]="selectedProcessId"
+        placeholder="proceso"
+        [allowFiltering]="true"
+        floatLabelType="Never"
+        (change)="onProcessChange($event.value)"
+      ></ejs-dropdownlist>
+    </fieldset>
+
+    <fieldset class="processes-frame processes-frame--filters">
+      <legend>Parámetros</legend>
+      <div class="processes-filters" *ngIf="selectedProcess">
+        <ejs-datepicker
+          cssClass="processes-date"
+          [(ngModel)]="filters.dateFrom"
+          format="dd/MM/yyyy"
+          placeholder="desde"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-datepicker>
+
+        <ejs-datepicker
+          cssClass="processes-date"
+          [(ngModel)]="filters.dateTo"
+          format="dd/MM/yyyy"
+          placeholder="hasta"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-datepicker>
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="processes-empty" *ngIf="!selectedProcess">Seleccione un proceso</p>
+
+  <div id="module-processes-grid" *ngIf="selectedProcess">
+    <ng-container *ngFor="let token of [gridToken]">
+      <ejs-grid
+        #grid
+        [dataSource]="rows"
+        [columns]="columns"
+        [toolbar]="toolbar"
+        [allowExcelExport]="true"
+        [allowPdfExport]="true"
+        [allowSorting]="true"
+        [allowFiltering]="true"
+        [filterSettings]="{ type: 'Menu' }"
+        [height]="screenHeight"
+        clipMode="EllipsisWithTooltip"
+        (created)="onGridCreated()"
+        (toolbarClick)="onToolbarClick($event)"
+      ></ejs-grid>
+    </ng-container>
+  </div>
+</div>

@@ -1,0 +1,44 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-7">
+      <ejs-grid
+        #grid
+        [dataSource]="animals$ | async"
+        [toolbar]="toolbar"
+        [height]="screenHeight"
+        [allowFiltering]="true"
+        (toolbarClick)="onToolbarClick($event)"
+        (rowSelected)="onRowSelected($event)"
+        (commandClick)="commandClick($event)"
+      >
+        <e-columns>
+          <e-column width="50" [commands]="commands"></e-column>
+          <e-column field="code" headerText="código" width="90"></e-column>
+          <e-column field="name" headerText="nombre" width="120"></e-column>
+          <e-column field="breedName" headerText="raza" width="110"></e-column>
+          <e-column field="pastureName" headerText="potrero" width="120"></e-column>
+          <e-column field="animalId" [isPrimaryKey]="true" [visible]="false"></e-column>
+        </e-columns>
+      </ejs-grid>
+    </div>
+    <div class="col-lg-5">
+      <form [formGroup]="form" class="p-3" (ngSubmit)="save()">
+        <h5>{{ selected?.animalId ? 'Editar animal' : 'Nuevo animal' }}</h5>
+        <ejs-textbox placeholder="Código / arete" floatLabelType="Auto" formControlName="code"></ejs-textbox>
+        <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name"></ejs-textbox>
+        <ejs-dropdownlist placeholder="Sexo" floatLabelType="Auto" formControlName="sex" [dataSource]="sexOptions" [fields]="optionFields"></ejs-dropdownlist>
+        <ejs-dropdownlist placeholder="Ingreso" floatLabelType="Auto" formControlName="entryType" [dataSource]="entryOptions" [fields]="optionFields"></ejs-dropdownlist>
+        <ejs-datepicker placeholder="Nacimiento" floatLabelType="Auto" formControlName="birthDate"></ejs-datepicker>
+        <ejs-datepicker placeholder="Fecha ingreso" floatLabelType="Auto" formControlName="entryDate"></ejs-datepicker>
+        <ejs-dropdownlist placeholder="Raza" floatLabelType="Auto" formControlName="breedId" [dataSource]="(breeds$ | async)!" [fields]="breedFields" [allowFiltering]="true"></ejs-dropdownlist>
+        <ejs-dropdownlist placeholder="Potrero" floatLabelType="Auto" formControlName="pastureId" [dataSource]="(pastures$ | async)!" [fields]="pastureFields" [allowFiltering]="true"></ejs-dropdownlist>
+        <ejs-textbox placeholder="Color" floatLabelType="Auto" formControlName="color"></ejs-textbox>
+        <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes"></ejs-textbox>
+        <div class="mt-3 d-flex gap-2">
+          <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+          <button ejs-button cssClass="e-outline" type="button" (click)="resetForm()">Limpiar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

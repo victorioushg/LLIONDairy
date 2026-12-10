@@ -1,0 +1,108 @@
+<div id="container" class="container">
+  <div id="accounting-reports-strip" class="e-grid">
+    <ejs-toolbar [items]="stripToolbar"></ejs-toolbar>
+  </div>
+
+  <div class="reports-frames">
+    <fieldset class="reports-frame reports-frame--report">
+      <legend>Reportes</legend>
+      <ejs-dropdownlist
+        cssClass="reports-picker"
+        [dataSource]="reports"
+        [fields]="reportFields"
+        [value]="selectedReportId"
+        placeholder="reporte"
+        [allowFiltering]="true"
+        floatLabelType="Never"
+        (change)="onReportChange($event.value)"
+      ></ejs-dropdownlist>
+    </fieldset>
+
+    <fieldset class="reports-frame reports-frame--filters">
+      <legend>Parámetros</legend>
+      <div class="reports-filters" *ngIf="selectedReport">
+        <ejs-datepicker
+          *ngIf="shows('dateFrom')"
+          cssClass="reports-date"
+          [(ngModel)]="filters.dateFrom"
+          format="dd/MM/yyyy"
+          placeholder="desde"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-datepicker>
+
+        <ejs-datepicker
+          *ngIf="shows('dateTo')"
+          cssClass="reports-date"
+          [(ngModel)]="filters.dateTo"
+          format="dd/MM/yyyy"
+          placeholder="hasta"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-datepicker>
+
+        <ejs-textbox
+          *ngIf="shows('codeFrom')"
+          [placeholder]="codeFromPlaceholder"
+          floatLabelType="Always"
+          [(ngModel)]="filters.codeFrom"
+          (input)="onFiltersChanged()"
+        ></ejs-textbox>
+
+        <ejs-textbox
+          *ngIf="shows('codeTo')"
+          [placeholder]="codeToPlaceholder"
+          floatLabelType="Always"
+          [(ngModel)]="filters.codeTo"
+          (input)="onFiltersChanged()"
+        ></ejs-textbox>
+
+        <ejs-dropdownlist
+          *ngIf="shows('level')"
+          [dataSource]="levels"
+          [fields]="optionFields"
+          [(ngModel)]="filters.level"
+          placeholder="nivel"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-dropdownlist>
+
+        <ejs-dropdownlist
+          *ngIf="shows('resultOnly')"
+          [dataSource]="resultOptions"
+          [fields]="optionFields"
+          [(ngModel)]="filters.resultOnly"
+          placeholder="cuentas"
+          [showClearButton]="true"
+          floatLabelType="Always"
+          (change)="onFiltersChanged()"
+        ></ejs-dropdownlist>
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="reports-empty" *ngIf="!selectedReport">Seleccione un reporte</p>
+
+  <div id="accounting-reports-grid" *ngIf="selectedReport">
+    <ng-container *ngFor="let token of [gridToken]">
+      <ejs-grid
+        #grid
+        [dataSource]="rows"
+        [columns]="columns"
+        [toolbar]="toolbar"
+        [allowExcelExport]="true"
+        [allowPdfExport]="true"
+        [allowSorting]="true"
+        [allowFiltering]="true"
+        [filterSettings]="{ type: 'Menu' }"
+        [height]="screenHeight"
+        clipMode="EllipsisWithTooltip"
+        (created)="onGridCreated()"
+        (toolbarClick)="onToolbarClick($event)"
+      ></ejs-grid>
+    </ng-container>
+  </div>
+</div>

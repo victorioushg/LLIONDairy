@@ -1,0 +1,48 @@
+<div id="login-main-wrapper" class="login-main-wrapper">
+  <div id="login-form-wrapper" class="login-form-wrapper">
+    <form
+      id="login-form"
+      class="login-form"
+      [formGroup]="loginForm"
+      (submit)="onLogin()"
+    >
+      <br />
+      <div style="display: flex; padding-left: 40px; padding-right: 40px;">
+        <img src="../../assets/images/llion5.png" width="100" alt="logo" />
+        <h1 style="align-self: flex-end; padding-bottom: 0px;">dairy</h1>
+      </div>
+
+      <ejs-textbox
+        placeholder="Usuario"
+        showClearButton="true"
+        floatLabelType="Auto"
+        formControlName="username"
+        type="text"
+        required
+      >
+      </ejs-textbox>
+
+      <ejs-textbox
+        placeholder="Organization Id"
+        showClearButton="true"
+        floatLabelType="Auto"
+        formControlName="organizationId"
+        type="number"
+        required
+      >
+      </ejs-textbox>
+
+      <button
+        ejs-button
+        class="login-button"
+        cssClass="e-primary"
+        type="submit"
+      >
+        Entrar
+      </button>
+      <p class="login-hint">
+        Desarrollo: obtiene JWT desde <code>/api/DevToken</code> de LLIONDairyAPI.
+      </p>
+    </form>
+  </div>
+</div>

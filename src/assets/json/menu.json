@@ -1,0 +1,131 @@
+[
+  {
+    "nodeId": "01",
+    "nodeText": "dashboard",
+    "image": "../../assets/images/icons8/24/icons8-combo-chart-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "01-01",
+        "nodeText": "inicio",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "02",
+    "nodeText": "finca",
+    "image": "../../assets/images/icons8/24/icons8-document-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "02-01",
+        "nodeText": "sectores",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "02-02",
+        "nodeText": "potreros",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "02-03",
+        "nodeText": "lotes",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "03",
+    "nodeText": "hato",
+    "image": "../../assets/images/icons8/24/icons8-human-resources-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "03-01",
+        "nodeText": "razas",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "03-02",
+        "nodeText": "animales",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "04",
+    "nodeText": "reproducción",
+    "image": "../../assets/images/icons8/24/icons8-process-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "04-01",
+        "nodeText": "servicios",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "04-02",
+        "nodeText": "palpaciones",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "04-03",
+        "nodeText": "partos",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "05",
+    "nodeText": "sanidad",
+    "image": "../../assets/images/icons8/24/icons8-estimate-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "05-01",
+        "nodeText": "vacunas",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "05-02",
+        "nodeText": "vacunaciones",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "06",
+    "nodeText": "producción",
+    "image": "../../assets/images/icons8/24/icons8-combo-chart-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "06-01",
+        "nodeText": "pesos",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "06-02",
+        "nodeText": "leche",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "07",
+    "nodeText": "movimientos",
+    "image": "../../assets/images/icons8/24/icons8-process-24.png",
+    "nodeChild": [
+      {
+        "nodeId": "07-01",
+        "nodeText": "reubicaciones",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "07-02",
+        "nodeText": "ventas",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "07-03",
+        "nodeText": "muertes",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  }
+]

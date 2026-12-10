@@ -1,0 +1,175 @@
+@use "variables" as *;
+@use "./child-grid-toolbar" as toolbar;
+
+#container {
+  position: relative;
+}
+
+.main-content {
+  opacity: 1;
+}
+
+.detail-pane {
+  min-height: 480px;
+}
+
+::ng-deep .detail-pane .e-tab {
+  min-height: 480px;
+}
+
+#merchandise-grid {
+  position: relative;
+}
+
+.grid-loading-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: $llion-color-white;
+  z-index: 20;
+}
+
+.content-spinner {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.content-spinner::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(103, 80, 164, 0) 0%,
+    rgba(103, 80, 164, 0.15) 25%,
+    $llion-color-primary 55%,
+    rgba(103, 80, 164, 0.85) 75%,
+    rgba(103, 80, 164, 0) 100%
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 0);
+  animation: content-spin 0.9s linear infinite;
+}
+
+.content-spinner::after {
+  content: '';
+  width: 36px;
+  height: 36px;
+  background: url('/assets/images/llion_gray.png') center / contain no-repeat;
+}
+
+@keyframes content-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Other grids on this page must not show their own spinners. */
+::ng-deep #container .e-grid .e-spinner-pane {
+  display: none !important;
+}
+
+.e-grid td:first-child.e-selectionbackground {
+  border-left: 7px solid $llion-color-primary;
+}
+
+.e-grid td:first-child:not(.e-selectionbackground) {
+  border-left: 7px solid $llion-color-white;
+}
+
+@include toolbar.child-grid-toolbar('merchandise-grid');
+
+::ng-deep #merchandise-grid .e-grid .e-gridheader {
+  display: none;
+}
+
+::ng-deep #merchandise-grid .e-grid {
+  table-layout: fixed;
+
+  .e-rowcell {
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+}
+
+.disablegrid {
+  pointer-events: none;
+  opacity: 0.4;
+}
+
+.wrapper {
+  cursor: not-allowed;
+}
+
+.price-grid-title {
+  margin: 0 0 8px;
+  font-weight: 600;
+  color: $llion-color-font;
+}
+
+.detail-uom-row {
+  align-items: flex-start;
+
+  > .uom-column {
+    display: flex;
+
+    llion-merchandise-detail-input {
+      display: flex;
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+    }
+  }
+
+  /* Servicios: codes bottom aligns with taxes bottom */
+  &.service-catalog-row {
+    align-items: stretch;
+
+    > .detail-column,
+    > .uom-column {
+      display: flex;
+      flex-direction: column;
+    }
+
+    > .detail-column > llion-merchandise-detail {
+      flex: 1;
+      width: 100%;
+    }
+
+    > .uom-column > llion-merchandise-detail-input {
+      flex: 1;
+      height: 100%;
+      min-height: 0;
+    }
+  }
+}
+
+@include toolbar.child-grid-toolbar('merchandise-prices-grid');
+
+.tab-placeholder {
+  min-height: 80px;
+  padding: 16px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+::ng-deep #merchandise-prices-grid .e-grid {
+  .e-rowcell {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    line-height: normal;
+  }
+
+  .e-rowcell .e-checkbox-wrapper,
+  .e-rowcell .e-css.e-checkbox-wrapper {
+    margin-top: 0;
+    vertical-align: middle;
+  }
+}

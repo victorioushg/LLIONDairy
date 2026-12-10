@@ -1,0 +1,52 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.bar-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.grid-line {
+  stroke: rgba(0, 0, 0, 0.08);
+  stroke-width: 1;
+}
+
+.axis-label {
+  fill: #666666;
+  font-size: 12px;
+  font-family: Roboto, Helvetica, Arial, sans-serif;
+}
+
+.trend {
+  stroke-width: 2;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: #666666;
+}
+
+.legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend__item i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+
+.bar-chart__empty {
+  margin: 8px 0;
+  font-size: 12px;
+  color: #666666;
+}

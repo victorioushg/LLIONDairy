@@ -1,0 +1,357 @@
+llionPlus
+Versión: 202609051
+Fecha: 05/09/2026
+Estado: pendiente de subir al repositorio
+
+==============================================================================
+RESUMEN
+==============================================================================
+Al iniciar sesión el usuario indica la máquina y la impresora fiscal de
+facturación; se guardan en la sesión de trabajo. Pantalla dedicada de compras, notas crédito (NCC) y notas débito (NDC)
+con vencimiento calculado desde condiciones de crédito y fecha de emisión.
+Recepción de mercancías, términos de pago en proveedor y órdenes de compra
+se mantienen. En clientes: presupuestos, pedidos, notas de entrega, facturas,
+notas crédito y notas débito de venta. La factura de venta genera salida de
+inventario y, según CREDITO/CONTADO, CxC o entrada en caja/banco.
+
+==============================================================================
+COMPRAS
+==============================================================================
+- Incluir abre un documento nuevo (billId = 0) con el formulario habilitado.
+- Número de compra: campo bloqueado. Al Incluir se llama a
+  purchases/next/{organizationId}.
+- Origen: app_counters, CounterDescription = Bill.
+  BillNumber = CONCAT(Module, Counter) (Module COM + contador a 8 dígitos).
+- Si al guardar el número viene vacío, prv_bill_save asigna uno
+  con la misma regla.
+- Proveedor: dropdown con el nombre visible; se guarda VendorId. En alta
+  se puede elegir; en consulta/modificar queda bloqueado.
+- Condición de crédito y plazo quedan de consulta (no se editan en
+  el encabezado). Al Aceptar se abre CONDICIÓN DE PAGO: CREDITO o
+  CONTADO. Header primary con letras blancas y botones a la derecha.
+  En crédito, tipo Vencimiento (fecha que pasa a Vence) o Giros
+  (anticipo, serie, número, periodo en días, tasa e interés). El
+  encabezado guarda CompoundInterest (0 Simple / 1 Compuesto):
+  interés sobre saldo (total − anticipo) a la tasa por giro.
+  En contado: caja, forma de pago, nombre, número, beneficiario
+  e importe. CxP: vencimiento crea un FC/COM con Emisión y
+  vencimiento iguales a la fecha de Vence; giros crea un GR/COM
+  por cada giro, vencimiento = emisión + (giro × periodo).
+  Tesorería SA/COM a contado.
+- Imprimir (icono en el detalle): PDF vertical de la compra.
+  Descripción a dos líneas, Desc. Art./Pro., subtotal, descuentos,
+  IVA, total en letras, pie con logo llion y copyright.
+- Importar factura (icono): lee PDF o imagen, prevalidación y
+  guarda el documento en prv_vendor_media.
+- Cuenta contable y Clase: se copian del proveedor al incluir; se
+  pueden cambiar. La fecha de asiento contable no se muestra; al
+  guardar queda igual a la emisión.
+- Vence no se edita; se recalcula al cambiar proveedor, condición,
+  plazo o fecha de emisión.
+- Almacén: dropdown de almacenes de la organización. Obligatorio.
+- Estatus: no editable. En incluir queda en Pendiente.
+- Emisión y emisión fiscal por defecto = hoy.
+- Al guardar (GuardarTXT): reescribe renglones/IVA/descuentos por BillId,
+  graba encabezado y N° de control (app_control_number, origen COM).
+  Inventario EN/COM si COMPACOM03=1 o si el usuario confirma.
+  CxP: vencimiento = un FC/COM (Emisión = DueDate = Vence);
+  giros = un GR/COM por giro (vence = emisión + giro × periodo).
+  Tesorería SA/COM a contado (caja/banco).
+  Precios por ganancia (COMPACOM04/05). Tránsito de órdenes y recepciones.
+- Renglón: mercancía por nombre, IVA RateType, UOM (sin cantidad en tránsito).
+
+==============================================================================
+NOTAS CRÉDITO / DÉBITO (NCC / NDC)
+==============================================================================
+- Incluir abre un documento nuevo con el formulario habilitado.
+- Número: campo bloqueado. Al Incluir se llama a
+  creditnotes/next o debitnotes/next.
+- Origen: app_counters, CounterDescription = Credit Note Purchases (NCC)
+  o Debit Note Purchases (NDC). Número = CONCAT(Module, Counter).
+- Proveedor, condición CREDITO/CONTADO, plazo, cuenta y clase como
+  en compras. Vence = Emisión en CONTADO; en CREDITO, Emisión +
+  Range_days; si no hay plazo, Vence = Emisión.
+- Factura / compra relacionada (BillId) opcional. Almacén obligatorio.
+- Emisión y emisión fiscal por defecto = hoy. Sin fecha contable
+  en pantalla (queda igual a la emisión).
+- Renglones con % aceptación. En notas débito también Motivo (ReasonNDB).
+- Sin descuentos de factura. IVA por RateType e IssueDateTax.
+- Imprimir (icono en el detalle): mismo PDF que compras, con
+  condición de pago, estatus, compra relacionada e IVA por tasa.
+- Importar factura (icono): lee PDF o imagen, prevalida y guarda
+  el documento asociado a la nota.
+
+==============================================================================
+PROVEEDORES
+==============================================================================
+- Etiquetas flotantes (incluso deshabilitadas) usan el color de fuente
+  de la aplicación, sin el gris de Syncfusion.
+- Dropdown Condiciones de crédito (`col-md-6`): valor TermsId, texto
+  TermsDescription. Código asignado a la izquierda.
+- Fecha ingreso y Proveedor activo encima de contactos; comentario al final.
+- Límite de débito y débito disponible sin flechas de spin.
+- Catálogo: GET application/terms/{organizationId} sobre app_terms.
+- prv_provider_add inserta y actualiza TermsId.
+
+==============================================================================
+RECEPCIONES DE MERCANCÍAS
+==============================================================================
+- Incluir abre un documento nuevo (grId = 0) con el formulario habilitado.
+- Número de recepción: campo bloqueado. Al Incluir se llama a
+  goodsreceipts/next/{organizationId}.
+- Origen: app_counters, CounterDescription = Goods Receipt.
+  GRNumber = CONCAT(Module, Counter) (Module RCP + contador a 8 dígitos).
+- Si al guardar el número viene vacío, prv_goodsreceipt_save asigna uno
+  con la misma regla.
+- Proveedor: dropdown con el nombre visible; se guarda VendorId. En alta
+  se puede elegir; en consulta/modificar queda bloqueado.
+- Almacén de entrada: dropdown de almacenes de la organización
+  (merchandise/warehouses). Obligatorio en alta y modificación.
+- Estatus: no editable. En incluir queda en Pendiente (0).
+  Parcial (1) sigue editable. Recibida (2) o Cerrada (LockedDate)
+  no se modifica ni se elimina. El listado muestra Pendiente /
+  Parcial / Recibida / Cerrada.
+- Campos editables en alta/modificar: emisión, emisión fiscal, almacén,
+  referencia y comentario. Emisión y emisión fiscal por defecto = hoy.
+- Renglón: igual que la orden de compra (mercancía por nombre, IVA
+  RateType, UOM de mer_merchandise_uom).
+- Columna Pend. = cantidad aún no facturada. Un renglón con cantidad > 0
+  y tránsito 0 (ya facturado) no se edita ni se borra.
+- Al guardar, el tránsito no lo pone el usuario: se recalcula como
+  Cantidad − cantidad ya facturada de ese renglón.
+- Los numéricos del popup no tienen flechas; el usuario escribe el valor.
+- Imprimir (icono en el detalle): PDF vertical como compras, con
+  estatus, referencia, descuentos generales e IVA por tasa.
+
+==============================================================================
+ÓRDENES DE COMPRA
+==============================================================================
+- Incluir abre un documento nuevo (poId = 0) con el formulario habilitado.
+- Número de orden: campo bloqueado. Al Incluir se llama a
+  purchaseorders/next/{organizationId}.
+- Origen: app_counters, CounterDescription = Purchase Order.
+  PONumber = CONCAT(Module, Counter) (Module ORD + contador a 8 dígitos).
+- Si al guardar el número viene vacío, prv_purchaseorder_save asigna uno
+  con la misma regla.
+- Proveedor: dropdown con todos los proveedores (solo el nombre). El valor
+  guardado es VendorId. En un documento existente el dropdown muestra el
+  proveedor de esa orden. En alta se puede elegir; en consulta/modificar
+  queda bloqueado.
+- Estatus: no editable. En incluir queda en Pendiente (0).
+  Parcial (1) sigue editable. Recibida (2) o Cerrada (LockedDate)
+  no se modifica ni se elimina. El listado muestra Pendiente /
+  Parcial / Recibida / Cerrada.
+- Emisión por defecto = hoy. Entrega por defecto = hoy + 7 días.
+- La fecha de entrega no puede ser menor que la de emisión.
+- Renglón: en el popup, Mercancía es un dropdown (nombre visible). Se
+  guarda MerchandiseId y en Descripción del renglón va la descripción de
+  la mercancía. Al seleccionar se carga el IVA (RateType; si no hay, A) y
+  las unidades de mer_merchandise_uom: primero la de venta al mayor y
+  luego las equivalencias (p.ej. CAJ, UND).
+- Columna Pend. = cantidad en tránsito. Un renglón con cantidad > 0 y
+  tránsito 0 (ya facturado) no se edita ni se borra.
+- Al guardar, el tránsito no se pone en cero: se recalcula como
+  Cantidad − cantidad ya recibida/facturada de ese renglón.
+- Los numéricos del popup (cantidad, costos, %) no tienen flechas; el
+  usuario escribe el valor.
+- Imprimir (icono en el detalle): PDF vertical como compras, con
+  emisión, entrega, estatus, descuentos generales e IVA por tasa.
+
+==============================================================================
+API / BASE DE DATOS (llionAPI, no va en este repositorio)
+==============================================================================
+- prv_goodsreceipt_next_number: busca Goods Receipt en app_counters,
+  incrementa Counter (padding 8) y devuelve CONCAT(Module, Counter).
+- prv_goodsreceipt_save: en alta, si GRNumber está vacío, llama a
+  prv_goodsreceipt_next_number. Persiste WarehouseId, IssueDateTax y
+  ReferenceNumber. Conserva el tránsito (Cantidad − facturado previo).
+  Status 0 Pendiente / 1 Parcial / 2 Recibida. IVA: Rate > 1 como %.
+- prv_purchaseorder_next_number: busca Purchase Order en app_counters,
+  incrementa Counter (padding 8) y devuelve CONCAT(Module, Counter).
+- prv_purchaseorder_save: en alta, si PONumber está vacío, llama a
+  prv_purchaseorder_next_number. Conserva el tránsito (Cantidad −
+  recibido previo). Status 0 Pendiente / 1 Parcial / 2 Recibida.
+  IVA: si app_taxes.Rate > 1 se trata como porcentaje.
+- prv_purchaseorder_refresh_on_order: mer_merchandise.OnOrderQuantity =
+  SUM del tránsito de OC abiertas (no cerradas, Status < 2).
+- prv_purchaseorder_delete y prv_bill_update_transit recalculan
+  OnOrderQuantity. Tras facturar, Status 0/1/2.
+- mer_merchandises_get expone OnOrderQuantity (columna «en orden»).
+
+==============================================================================
+PENDIENTE
+==============================================================================
+- Reiniciar llionAPI (IIS Express) para cargar compras y notas NCC/NDC.
+- Subir este trabajo al repositorio.
+
+==============================================================================
+VERSIÓN ANTERIOR: 202609031 — 03/09/2026
+==============================================================================
+Alta de orden de compra desde Incluir. El número se toma de app_counters
+(fila Purchase Order) como CONCAT(Module, Counter), por ejemplo ORD00000193.
+El proveedor se elige en un dropdown (nombre visible, se guarda VendorId).
+Alta: estatus Tránsito; solo se editan emisión, entrega y comentario.
+En renglones, la mercancía se elige por nombre y se guarda MerchandiseId.
+
+==============================================================================
+VERSIÓN ANTERIOR: 202609011 — 01/09/2026
+==============================================================================
+Pantalla de órdenes de compra (encabezado, renglones, descuentos de factura
+e IVA) y pantalla genérica de documentos de proveedor. El cálculo de
+importes de renglón, descuentos en cascada y bases de IVA queda alineado
+con el ejemplo OC00000191.
+
+Órdenes de compra
+- Número de orden: campo bloqueado. Se asignaba al Incluir desde el contador
+  ORD (prefijo OC + 8 dígitos).
+- Doble clic en la grilla: mantiene la fila seleccionada y abre el detalle.
+- Cancelar recarga el documento y deja el formulario en solo lectura.
+
+Costo del renglón (Costo Total / TotalCostAndDiscounts)
+  1. Bruto = cantidad × costo unitario
+  2. Desc. Art. sobre el bruto
+  3. Desc. Prov. sobre el neto del artículo (cascada, no suma)
+  Ejemplo OC00000191: 28 × 100, 10% art. y 5% prov. = 2.394,00
+
+Descuentos adicionales de factura (grilla Descuentos)
+  - PODiscountRowNumber 1, 2, … (siguiente = máximo + 1)
+  - El usuario carga descripción y %. Descuento y Subtotal se calculan.
+  - Cada fila aplica su % sobre el SubtotalPO de la anterior.
+  - El Neto del pie es el SubtotalPO de la última fila.
+
+IVA
+  - TaxCode del renglón = RateType (A, B, C, E). Exento: vacío o E.
+  - Tasa: último registro de app_taxes con TaxDateFrom <= fecha de emisión.
+  - Base imponible = neto del renglón (tras desc. art. y prov.) con el
+    mismo encadenado de descuentos de factura.
+  - Ejemplo: 2.394,00 − 2.394,00 × 2% = 2.346,12 (tasa A).
+  - TOTAL Orden de Compra = Neto + IVA.
+
+Interfaz
+  - Anchos de columnas: Descripción 240, Desc. Art./Prov. 62, Costo Total 100.
+  - Grilla de descuentos: Descripción más estrecha; scrollbar automático.
+  - Comentario en la misma fila que Items y Peso total.
+  - Títulos de los campos (Orden No., Emisión, Proveedor, etc.) se leen
+    igual con el formulario deshabilitado; solo se apaga el valor.
+
+Documentos de proveedor
+- Pantalla parametrizada (recepción, compra, nota de crédito, nota de débito)
+  con listado y detalle. El guardado de estos documentos aún no está
+  implementado.
+
+Procedimientos locales usados por esa versión:
+  prv_purchaseorder_save
+  prv_purchaseorder_document_get
+  prv_purchaseorder_next_number
+  prv_purchaseorder_taxes_calc
+
+==============================================================================
+PRESUPUESTOS
+==============================================================================
+Pantalla dedicada de presupuestos (clientes / documentos), mismo esquema
+que compras: listado a la izquierda y edición a la derecha.
+
+- Incluir abre un documento nuevo (quoteId = 0) con el formulario habilitado.
+- Número de presupuesto: campo bloqueado. Al Incluir se llama a
+  quotes/next/{organizationId}.
+- Origen: app_counters, CounterDescription = Quotes.
+  QuoteNumber = CONCAT(Module, Counter) (Module COT + contador a 8 dígitos).
+- Cliente: dropdown con el nombre visible; se guarda CustomerId. En alta
+  se puede elegir; en consulta/modificar queda bloqueado.
+- Asesor comercial: dropdown de cus_salesforce_salesman
+  (GET customers/salesmen/{organizationId}). SalesmanId es unsigned;
+  el SP lo entrega como entero con signo para el combo. El SalesmanId
+  del encabezado se guarda y se lee contra esa tabla en presupuesto,
+  pedido, NE, factura, NC y ND.
+- Tarifa: se muestra la del cliente (BillingPrice), no editable.
+- Emisión y vencimiento editables. Estatus de solo lectura.
+- Renglón: mercancía, IVA, cantidad, UND, precio unitario, Desc Item,
+  desc. cliente y desc. oferta (cascada). Tipo renglón.
+- Pie: Neto, Descuentos, Total mercancías sin descuento, IVA,
+  TOTAL PRESUPUESTO.
+- Los presupuestos con LockedDate no se modifican ni se eliminan.
+
+Procedimientos: cus_quotes_get, cus_quote_document_get, cus_quote_save,
+cus_quote_delete, cus_quote_next_number, cus_salesmen_get.
+
+==============================================================================
+PEDIDOS / NOTAS DE ENTREGA / FACTURAS / NC Y ND VENTAS
+==============================================================================
+Mismo esquema que presupuestos: listado a la izquierda (últimos 500 por
+fecha de emisión) y edición a la derecha. Menú Clientes / Documentos.
+
+Pedidos          /customer/sales-orders     api/salesorders
+Notas de entrega /customer/delivery-notes    api/deliverynotes
+Facturas         /customer/invoices          api/salesinvoices
+Notas crédito    /customer/credit-notes     api/salescreditnotes
+Notas débito     /customer/debit-notes       api/salesdebitnotes
+
+- Incluir abre documento nuevo (id = 0) y pide el siguiente número.
+- Números: app_counters (Module + 8 dígitos)
+  Pedidos PED, Delivery Notes ENT, Invoices FAC,
+  Credit Note Sales NCV, Debit Note Sales NDV.
+- Cliente y asesor comercial como en presupuestos. Tarifa del cliente,
+  no editable. Emisión y vencimiento editables. Estatus de solo lectura.
+- Pedido: fecha de Entrega (DeliveryDate).
+- Nota de entrega, factura, NC y ND: almacén y referencia.
+- Factura: condición CREDITO/CONTADO, plazo del cliente y Vence
+  calculado (igual que compras). Almacén obligatorio.
+  CONTADO exige caja o banco; genera entrada EN (caja) o DP (banco)
+  en tre_treasury_movements, origen FAC.
+  CREDITO genera CxC FC/FAC en cus_customer_movements.
+  Inventario SA/FAC (omite servicios y renglones ya salidos por NE).
+- Nota de entrega: salida de inventario SA/ENT (almacén obligatorio).
+- Nota crédito: entrada inventario EN/NCV y CxC NC/NCV.
+- Nota débito: CxC ND/NDV.
+- NC y ND: factura afectada (InvoiceId).
+- Renglón: mercancía, IVA, cantidad, UND, precio, Desc Item,
+  desc. cliente y desc. oferta (cascada). Tipo renglón.
+- Pie: Neto, Dscto., S/Dscto., IVA y Total del documento.
+  Grid IVA: Tasa en porcentaje (16%), no 1600.
+- NC no tiene tabla de descuentos de encabezado.
+- Documentos con LockedDate: consulta sí, modificar/eliminar no.
+- No se migró N° Control ni catálogo de transporte.
+
+Procedimientos: cus_salesorder_*, cus_deliverynote_*, cus_invoice_*,
+cus_creditnote_*, cus_debitnote_* (_get, _document_get, _save, _delete,
+_next_number) y cus_sales_post_save (inventario y CxC/tesorería).
+
+==============================================================================
+CENTRO DE COSTOS (CLASES)
+==============================================================================
+TreeGrid de acc_class (Contabilidad / Centro de costos): raíces en
+SubLevel 0, hijos en 1 y siguientes según ParentId. Incluir sin
+selección crea raíz; con una fila seleccionada crea subclase.
+Nombre completo = Padre:Hijo. No se elimina una clase con hijas.
+CRUD: GET/POST/PUT/DELETE api/accounts/class(es).
+
+==============================================================================
+SESIÓN DE TRABAJO
+==============================================================================
+Al Sign In, después de validar usuario, se pide Máquina e Impresora Fiscal.
+Continuar abre una sesión en app_user_sessions (máquina + impresora de
+app_fiscal_printers). Quedan en currentLlionUser, en cabecera, y se
+cierran al Log out. Al cambiar de organización se reabre sesión con la
+impresora de esa empresa.
+
+==============================================================================
+ASIENTOS CONTABLES
+==============================================================================
+Pantalla Contabilidad / Asientos contables: listado a la izquierda
+(JournalEntryCode, fecha y descripción) y detalle a la derecha
+(encabezado + renglones). Pie con totales Debe, Haber y Balance.
+El asiento debe cuadrar para guardar. Número ASI desde app_counters
+(CounterDescription = Journal Entry). Ruta /accounting/journals,
+API api/journalentries. Importe en acc_journal_entry_lines.Amount;
+Debit_Credit bit 1 = Debe, 0 = Haber. Encabezado TemplateOriginId;
+líneas SourceRule.
+
+==============================================================================
+PRODUCCIÓN
+==============================================================================
+Submódulo Producción (Costman): líneas, recursos (mano de obra/máquinas),
+formulaciones (BOM + gastos + residuales), órdenes de producción con
+explosión de materiales y seguimiento (iniciar / entregar / notas).
+Rutas: /production/lines|resources|formulations|orders|tracking
+API: api/production/*
+

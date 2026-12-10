@@ -1,0 +1,55 @@
+<div id="container" class="container">
+  <div id="module-parameters-strip" class="e-grid">
+    <ejs-toolbar [items]="stripToolbar"></ejs-toolbar>
+  </div>
+
+  <div class="parameters-frames">
+    <fieldset class="parameters-frame parameters-frame--group">
+      <legend>Grupos</legend>
+      <ejs-dropdownlist
+        cssClass="parameters-picker"
+        [dataSource]="groups"
+        [fields]="groupFields"
+        [value]="selectedGroupId"
+        placeholder="grupo"
+        [allowFiltering]="true"
+        floatLabelType="Never"
+        (change)="onGroupChange($event.value)"
+      ></ejs-dropdownlist>
+    </fieldset>
+
+    <fieldset class="parameters-frame parameters-frame--search">
+      <legend>Buscar</legend>
+      <div class="parameters-search" *ngIf="selectedGroup">
+        <ejs-textbox
+          placeholder="descripción o código"
+          floatLabelType="Always"
+          [(ngModel)]="search"
+          (input)="onSearchChanged()"
+        ></ejs-textbox>
+      </div>
+    </fieldset>
+  </div>
+
+  <p class="parameters-empty" *ngIf="!selectedGroup">Seleccione un grupo</p>
+
+  <div id="module-parameters-grid" *ngIf="selectedGroup">
+    <ng-container *ngFor="let token of [gridToken]">
+      <ejs-grid
+        #grid
+        [dataSource]="rows"
+        [columns]="columns"
+        [toolbar]="toolbar"
+        [allowExcelExport]="true"
+        [allowPdfExport]="true"
+        [allowSorting]="true"
+        [allowFiltering]="true"
+        [filterSettings]="{ type: 'Menu' }"
+        [height]="screenHeight"
+        clipMode="EllipsisWithTooltip"
+        (created)="onGridCreated()"
+        (toolbarClick)="onToolbarClick($event)"
+      ></ejs-grid>
+    </ng-container>
+  </div>
+</div>

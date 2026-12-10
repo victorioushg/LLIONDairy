@@ -1,0 +1,135 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+}
+
+.reports-frames {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.reports-frame {
+  position: relative;
+  margin: 0;
+  padding: 28px 12px 12px;
+  border: 3px solid $llion-color-primary;
+  border-radius: 0;
+  background: $llion-color-primary-container;
+  min-width: 0;
+
+  legend {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+    color: $llion-color-primary;
+    background: $llion-color-primary-container;
+  }
+}
+
+.reports-frame--report {
+  flex: 0 0 280px;
+}
+
+.reports-frame--filters {
+  flex: 1 1 auto;
+  min-height: 68px;
+}
+
+.reports-picker {
+  width: 100%;
+}
+
+:host ::ng-deep .reports-picker input.e-input {
+  font-weight: 700 !important;
+}
+
+::ng-deep .reports-picker.e-popup .e-list-item,
+::ng-deep .reports-picker.e-popup .e-list-item .e-list-text {
+  font-weight: 700 !important;
+}
+
+.reports-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 16px;
+
+  ejs-datepicker,
+  ejs-textbox,
+  ejs-dropdownlist {
+    width: 180px;
+  }
+}
+
+::ng-deep .e-datepicker.e-popup-wrapper.reports-date,
+::ng-deep .e-datepicker.e-popup-wrapper.reports-date .e-calendar {
+  width: 300px !important;
+  min-width: 300px !important;
+  max-width: none !important;
+  overflow: visible !important;
+}
+
+::ng-deep .e-datepicker.e-popup-wrapper.reports-date .e-calendar .e-content table {
+  width: 100%;
+}
+
+.reports-empty {
+  margin: 24px 16px;
+  font-size: 13px;
+  color: $llion-color-dark-gray;
+}
+
+#accounting-reports-strip ::ng-deep .e-toolbar,
+#accounting-reports-strip ::ng-deep .e-toolbar .e-toolbar-items,
+#accounting-reports-strip ::ng-deep .e-toolbar .e-toolbar-items.e-tbar-pos,
+#accounting-reports-strip ::ng-deep .e-toolbar .e-toolbar-left,
+#accounting-reports-strip ::ng-deep .e-toolbar .e-toolbar-right,
+#accounting-reports-grid ::ng-deep .e-toolbar,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-items,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-items.e-tbar-pos,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-left,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-right {
+  background: $llion-color-primary-container !important;
+  background-color: $llion-color-primary-container !important;
+  border-color: transparent !important;
+}
+
+#accounting-reports-strip ::ng-deep .e-toolbar .e-tbar-btn,
+#accounting-reports-strip ::ng-deep .e-toolbar .e-tbar-btn.e-btn {
+  background: $llion-color-primary-container !important;
+  background-color: $llion-color-primary-container !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:hover,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:focus,
+#accounting-reports-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:active {
+  background: $llion-color-primary-container !important;
+  background-color: $llion-color-primary-container !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 3px 1px rgba(0, 0, 0, 0.15),
+    0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+#accounting-reports-strip ::ng-deep .e-toolbar-item.e-grid-toolbar-title::before {
+  background-color: $llion-color-primary !important;
+}
+
+#accounting-reports-grid ::ng-deep .e-toolbar .e-tbar-btn-text {
+  display: inline-block !important;
+  padding-left: 4px;
+}

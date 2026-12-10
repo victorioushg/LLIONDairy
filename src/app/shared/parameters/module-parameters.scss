@@ -1,0 +1,119 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+}
+
+.parameters-frames {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+.parameters-frame {
+  position: relative;
+  margin: 0;
+  padding: 28px 12px 12px;
+  border: 3px solid $llion-color-tertiary;
+  border-radius: 0;
+  background: $llion-color-tertiary-container;
+  min-width: 0;
+
+  legend {
+    position: absolute;
+    top: 6px;
+    left: 12px;
+    width: auto;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+    font-weight: 400;
+    line-height: 1;
+    color: $llion-color-tertiary;
+    background: $llion-color-tertiary-container;
+  }
+}
+
+.parameters-frame--group {
+  flex: 0 0 280px;
+}
+
+.parameters-frame--search {
+  flex: 1 1 auto;
+  min-height: 68px;
+}
+
+.parameters-picker {
+  width: 100%;
+}
+
+:host ::ng-deep .parameters-picker input.e-input {
+  font-weight: 700 !important;
+}
+
+::ng-deep .parameters-picker.e-popup .e-list-item,
+::ng-deep .parameters-picker.e-popup .e-list-item .e-list-text {
+  font-weight: 700 !important;
+}
+
+.parameters-search {
+  display: flex;
+  align-items: flex-end;
+
+  ejs-textbox {
+    width: 320px;
+  }
+}
+
+.parameters-empty {
+  margin: 24px 16px;
+  font-size: 13px;
+  color: $llion-color-dark-gray;
+}
+
+#module-parameters-strip ::ng-deep .e-toolbar,
+#module-parameters-strip ::ng-deep .e-toolbar .e-toolbar-items,
+#module-parameters-strip ::ng-deep .e-toolbar .e-toolbar-items.e-tbar-pos,
+#module-parameters-strip ::ng-deep .e-toolbar .e-toolbar-left,
+#module-parameters-strip ::ng-deep .e-toolbar .e-toolbar-right,
+#module-parameters-grid ::ng-deep .e-toolbar,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-items,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-items.e-tbar-pos,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-left,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-right {
+  background: $llion-color-tertiary-container !important;
+  background-color: $llion-color-tertiary-container !important;
+  border-color: transparent !important;
+}
+
+#module-parameters-strip ::ng-deep .e-toolbar .e-tbar-btn,
+#module-parameters-strip ::ng-deep .e-toolbar .e-tbar-btn.e-btn {
+  background: $llion-color-tertiary-container !important;
+  background-color: $llion-color-tertiary-container !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:hover,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:focus,
+#module-parameters-grid ::ng-deep .e-toolbar .e-toolbar-item:not(.e-grid-toolbar-title) .e-tbar-btn.e-btn:active {
+  background: $llion-color-tertiary-container !important;
+  background-color: $llion-color-tertiary-container !important;
+  border-color: transparent !important;
+  box-shadow:
+    0 1px 3px 1px rgba(0, 0, 0, 0.15),
+    0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+}
+
+#module-parameters-strip ::ng-deep .e-toolbar-item.e-grid-toolbar-title::before {
+  background-color: $llion-color-tertiary !important;
+}
+
+#module-parameters-grid ::ng-deep .e-toolbar .e-tbar-btn-text {
+  display: inline-block !important;
+  padding-left: 4px;
+}

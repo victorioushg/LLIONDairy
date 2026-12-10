@@ -1,0 +1,255 @@
+<div id="container" class="container">
+  <div class="row main-content">
+    <div class="col-lg-4">
+      <div id="merchandise-grid" [class.wrapper]="disabledGrid$ | async">
+        <div class="grid-loading-overlay" *ngIf="!listReady">
+          <div class="content-spinner"></div>
+        </div>
+        <ejs-grid
+          #grid
+          [dataSource]="merchandises$ | async"
+          [allowFiltering]="enabled$ | async"
+          [cssClass]="(disabledGrid$ | async) ? 'disablegrid' : ''"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          [searchSettings]="searchSettings"
+          [allowTextWrap]="false"
+          clipMode="EllipsisWithTooltip"
+          (actionBegin)="actionBegin($event)"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (rowDeselected)="onRowDeselected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+          (dataBound)="onDataBound()"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands" clipMode="Clip"></e-column>
+            <e-column
+              field="name"
+              headerText="descripción"
+              width="230"
+              clipMode="EllipsisWithTooltip"
+            ></e-column>
+            <e-column
+              field="description"
+              headerText="presentación"
+              width="100"
+              [visible]="!isServiceCatalog"
+              clipMode="EllipsisWithTooltip"
+            ></e-column>
+            <e-column
+              field="onOrderQuantity"
+              headerText="en orden"
+              width="80"
+              type="number"
+              format="N3"
+              textAlign="Right"
+              [visible]="!isServiceCatalog"
+            ></e-column>
+            <e-column
+              field="serviceType"
+              headerText="tipo"
+              width="80"
+              [visible]="isServiceCatalog"
+              clipMode="EllipsisWithTooltip"
+            ></e-column>
+            <e-column
+              field="unidadServicio"
+              headerText="unidad"
+              width="90"
+              [visible]="isServiceCatalog"
+              clipMode="EllipsisWithTooltip"
+            ></e-column>
+            <e-column
+              field="merchandiseId"
+              [isPrimaryKey]="true"
+              [visible]="false"
+            ></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-8 detail-pane">
+      <ejs-tab
+        id="tabs"
+        #tabs
+        heightAdjustMode="Auto"
+        (selected)="onTabSelected($event)"
+      >
+        <e-tabitems>
+          <e-tabitem [header]="headerText[0]">
+            <ng-template #content>
+              <div
+                class="row detail-uom-row"
+                [class.service-catalog-row]="isServiceCatalog"
+              >
+                <div class="col-lg-6 detail-column">
+                  <llion-merchandise-detail></llion-merchandise-detail>
+                </div>
+                <div class="col-lg-6 uom-column">
+                  <llion-merchandise-detail-input
+                    [codesOnly]="isServiceCatalog"
+                  ></llion-merchandise-detail-input>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div id="merchandise-prices-grid">
+                    <ejs-grid
+                      #pricegrid
+                      [dataSource]="(priceData$ | async) || []"
+                      [toolbar]="priceToolbar"
+                      [editSettings]="priceEditSettings"
+                      [rowHeight]="priceGridRowHeight"
+                    >
+                      <e-columns>
+                        <e-column
+                          field="priceCode"
+                          headerText="Código"
+                          [isPrimaryKey]="true"
+                        ></e-column>
+                        <e-column
+                          field="priceValue"
+                          headerText="Precio"
+                          editType="numericedit"
+                          format="N2"
+                          textAlign="Right"
+                        ></e-column>
+                        <e-column
+                          field="priceDiscount"
+                          headerText="Descuento"
+                          editType="numericedit"
+                          format="N2"
+                          textAlign="Right"
+                        ></e-column>
+                        <e-column
+                          field="priceBid"
+                          headerText="Oferta"
+                          type="boolean"
+                          editType="booleanedit"
+                          [displayAsCheckBox]="true"
+                          textAlign="Center"
+                        ></e-column>
+                        <e-column
+                          field="priceProfit"
+                          headerText="Ganancia"
+                          editType="numericedit"
+                          format="P2"
+                          textAlign="Right"
+                        ></e-column>
+                        <e-column
+                          field="linearProfit"
+                          type="boolean"
+                          editType="booleanedit"
+                          [displayAsCheckBox]="true"
+                          textAlign="Center"
+                          headerText="Cálculo lineal"
+                        ></e-column>
+                        <e-column
+                          field="priceBarCode"
+                          headerText="Barras"
+                        ></e-column>
+                        <e-column
+                          field="dateFrom"
+                          headerText="Desde"
+                          type="date"
+                          editType="datepickeredit"
+                          format="dd/MM/yyyy"
+                          textAlign="Center"
+                        ></e-column>
+                        <e-column
+                          field="dateTo"
+                          headerText="Hasta"
+                          type="date"
+                          editType="datepickeredit"
+                          format="dd/MM/yyyy"
+                          textAlign="Center"
+                        ></e-column>
+                        <e-column
+                          field="merchandiseId"
+                          [visible]="false"
+                        ></e-column>
+                      </e-columns>
+                    </ejs-grid>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-lg-12">
+                  <div id="form-buttons" *ngIf="formEnabled$ | async">
+                    <button
+                      ejs-button
+                      (click)="onCancelClick()"
+                      [disabled]="!(formEnabled$ | async)"
+                      style="float: right"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      ejs-button
+                      (click)="onSaveClick()"
+                      cssClass="e-primary"
+                      [disabled]="!(formEnabled$ | async)"
+                      style="float: right"
+                    >
+                      Aceptar
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[1]">
+            <ng-template #content>
+              <div class="row">
+                <div class="col-lg-12">
+                  <llion-merchandise-movements
+                    [contentHeight]="screenHeight"
+                  ></llion-merchandise-movements>
+                </div>
+              </div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[2]">
+            <ng-template #content>
+              <div class="tab-placeholder">Compras (próximamente)</div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[3]">
+            <ng-template #content>
+              <div class="tab-placeholder">Ventas (próximamente)</div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[4]">
+            <ng-template #content>
+              <div class="tab-placeholder">Existencias (próximamente)</div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[5]">
+            <ng-template #content>
+              <div class="row">
+                <div class="col-lg-6">
+                  <llion-merchandise-expediente
+                    [panel]="'profile'"
+                  ></llion-merchandise-expediente>
+                </div>
+                <div class="col-lg-6">
+                  <llion-merchandise-expediente
+                    [panel]="'media'"
+                  ></llion-merchandise-expediente>
+                </div>
+              </div>
+            </ng-template>
+          </e-tabitem>
+        </e-tabitems>
+      </ejs-tab>
+    </div>
+  </div>
+  <div id="ej2Toast" #toast></div>
+</div>

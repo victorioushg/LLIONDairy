@@ -1,61 +1,28 @@
-# Llion
-# LLION WMS (Logistics, Locations, Inventory, Operations & Navigation - Warehouse Management System, sistema de gestión de almacenes).
-# LLION Dairy (Livestock, Lactation, Inventory, Operations & Nutrition - Dairy, Gestión del ganado lechero, consumo de alimento y producción.  )
+# LLION Dairy (frontend)
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 19.0.2.
+Angular frontend for **LLION Dairy** — Livestock, Lactation, Inventory, Operations & Nutrition.
 
-## Development server
+Built from the **llionPlus** shell (Angular 19, Syncfusion, Bootstrap, JWT), scoped to Dairy modules only (option C), with a future bridge to llionPlus.
 
-To start a local development server, run:
+## Stack
 
-```bash
-ng serve
-```
+- Angular 19 + Syncfusion EJ2
+- Auth JWT (`/api/DevToken` in development against LLIONDairyAPI)
+- API: `http://localhost:5056/api/`
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Run
 
 ```bash
-ng generate component component-name
+npm install
+npm start
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Open `http://localhost:4200/`. Start **LLIONDairyAPI** first.
 
-```bash
-ng generate --help
-```
+Login defaults: user `dairy.dev`, organization `1`.
 
-## Building
+## Modules ready
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- Finca: Sectores, Potreros, Lotes
+- Hato: Razas, Animales
+- Other Dairy menu nodes → coming soon placeholder

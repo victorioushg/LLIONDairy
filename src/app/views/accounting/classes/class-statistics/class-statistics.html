@@ -1,0 +1,47 @@
+<div
+  id="class-statistics"
+  [class.is-disabled]="!gridEnabled"
+>
+  <p class="class-caption" *ngIf="classLabel">{{ classLabel }}</p>
+
+  <div class="years" *ngIf="years.length">
+    <button
+      type="button"
+      *ngFor="let year of years"
+      [class.is-selected]="year === selectedYear"
+      (click)="selectYear(year)"
+    >
+      {{ year }}
+    </button>
+  </div>
+
+  <ng-container *ngIf="stats as year; else emptyStats">
+    <div class="kpi-row">
+      <article class="kpi">
+        <span class="kpi__label">débitos</span>
+        <span class="kpi__value">{{ year.debits | number: '1.2-2' }}</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">créditos</span>
+        <span class="kpi__value">{{ year.credits | number: '1.2-2' }}</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi__label">saldo último mes</span>
+        <span class="kpi__value">{{ year.balance | number: '1.2-2' }}</span>
+      </article>
+    </div>
+
+    <llion-bar-chart
+      ariaLabel="Débitos, créditos y saldo por mes del centro de costo"
+      [labels]="year.labels"
+      [series]="series()"
+      [line]="balanceLine()"
+    ></llion-bar-chart>
+  </ng-container>
+
+  <ng-template #emptyStats>
+    <p class="class-stats__empty">
+      {{ gridEnabled ? 'sin movimientos' : 'seleccione un centro de costo' }}
+    </p>
+  </ng-template>
+</div>

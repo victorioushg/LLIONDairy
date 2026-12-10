@@ -1,0 +1,125 @@
+<div class="acct-dash" *ngIf="vm$ | async as vm">
+  <h1 class="acct-dash__title">contabilidad</h1>
+  <p class="acct-dash__period">periodo actual</p>
+  <section class="kpi-row">
+    <article class="kpi">
+      <span class="kpi__label">efectivo</span>
+      <span class="kpi__value">{{ vm.accounts.cash | number: '1.2-2' }}</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">por cobrar</span>
+      <span class="kpi__value">{{ vm.accounts.receivables | number: '1.2-2' }}</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">por pagar</span>
+      <span class="kpi__value">{{ vm.accounts.payables | number: '1.2-2' }}</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">patrimonio</span>
+      <span class="kpi__value">{{ vm.accounts.equity | number: '1.2-2' }}</span>
+    </article>
+    <article class="kpi">
+      <span class="kpi__label">resultado</span>
+      <span class="kpi__value">{{ vm.accounts.result | number: '1.2-2' }}</span>
+    </article>
+    <article class="kpi" [class.kpi--alert]="vm.journals.unbalanced > 0">
+      <span class="kpi__label">asientos descuadrados</span>
+      <span class="kpi__value">{{ vm.journals.unbalanced }}</span>
+    </article>
+  </section>
+
+  <p class="acct-dash__empty" *ngIf="!vm.accounts.hasAccounts">
+    No hay cuentas de detalle para esta organización.
+  </p>
+
+  <section class="chart-grid">
+    <article class="panel">
+      <h2>balance</h2>
+      <llion-bar-chart
+        ariaLabel="Activo, pasivo y patrimonio"
+        [labels]="labelsOf(vm.accounts.balanceBars)"
+        [series]="singleSeries('saldo', colors.asset, valuesOf(vm.accounts.balanceBars))"
+        [barColors]="[colors.asset, colors.liability, colors.equity]"
+      ></llion-bar-chart>
+    </article>
+
+    <article class="panel">
+      <h2>resultado</h2>
+      <llion-bar-chart
+        ariaLabel="Ingresos, costos y gastos"
+        [horizontal]="true"
+        [labels]="labelsOf(vm.accounts.incomeBars)"
+        [series]="singleSeries('saldo', colors.income, valuesOf(vm.accounts.incomeBars))"
+        [barColors]="[
+          colors.income,
+          colors.otherIncome,
+          colors.cogs,
+          colors.expense,
+          colors.otherExpense
+        ]"
+      ></llion-bar-chart>
+    </article>
+
+    <article class="panel panel--wide">
+      <h2>cuentas con mayor saldo</h2>
+      <llion-bar-chart
+        *ngIf="vm.accounts.topAccounts.length; else noTop"
+        ariaLabel="Cuentas con mayor saldo"
+        [horizontal]="true"
+        [labels]="labelsOf(vm.accounts.topAccounts)"
+        [series]="singleSeries('saldo', colors.asset, valuesOf(vm.accounts.topAccounts))"
+      ></llion-bar-chart>
+      <ng-template #noTop>
+        <p class="panel__empty">sin saldos</p>
+      </ng-template>
+    </article>
+
+    <article class="panel" *ngIf="vm.accounts.cashFlow.length">
+      <h2>clasificación de flujo</h2>
+      <llion-bar-chart
+        ariaLabel="Saldos por clasificación de flujo de efectivo"
+        [labels]="labelsOf(vm.accounts.cashFlow)"
+        [series]="singleSeries('saldo', colors.equity, valuesOf(vm.accounts.cashFlow))"
+        [barColors]="colors.cashFlow"
+      ></llion-bar-chart>
+    </article>
+
+    <article class="panel" *ngIf="vm.accounts.currencies.length">
+      <h2>monedas</h2>
+      <llion-bar-chart
+        ariaLabel="Saldos por moneda"
+        [horizontal]="true"
+        [labels]="labelsOf(vm.accounts.currencies)"
+        [series]="singleSeries('saldo', colors.equity, valuesOf(vm.accounts.currencies))"
+      ></llion-bar-chart>
+    </article>
+
+    <article class="panel panel--wide">
+      <h2>asientos</h2>
+      <div class="journal-meta">
+        <span>{{ vm.journals.actual }} actuales</span>
+        <span>{{ vm.journals.deferred }} diferidos</span>
+        <span>{{ vm.journals.locked }} bloqueados</span>
+      </div>
+      <div
+        class="split"
+        *ngIf="vm.journals.total > 0"
+        [attr.aria-label]="vm.journals.actual + ' actuales, ' + vm.journals.deferred + ' diferidos'"
+      >
+        <div
+          class="split__actual"
+          [style.flex-grow]="vm.journals.actual"
+        ></div>
+        <div
+          class="split__deferred"
+          [style.flex-grow]="vm.journals.deferred"
+        ></div>
+      </div>
+      <llion-bar-chart
+        ariaLabel="Asientos por mes"
+        [labels]="labelsOf(vm.journals.byMonth)"
+        [series]="singleSeries('asientos', colors.journal, valuesOf(vm.journals.byMonth))"
+      ></llion-bar-chart>
+    </article>
+  </section>
+</div>

@@ -1,0 +1,98 @@
+/* Llion theme tokens — same Material 3 structure / degradation as violet */
+
+:root,
+html[data-llion-theme='violet'] {
+  --llion-primary: 103, 80, 164;
+  --llion-primary-container: 234, 221, 255;
+  --llion-secondary: 98, 91, 113;
+  --llion-secondary-container: 232, 222, 248;
+  --llion-tertiary: 125, 82, 96;
+  --llion-tertiary-container: 255, 216, 228;
+  --llion-surface: 255, 255, 255;
+  --llion-surface-variant: 231, 224, 236;
+  --llion-on-primary: 255, 255, 255;
+  --llion-on-primary-container: 33, 0, 94;
+  --llion-on-secondary: 255, 255, 255;
+  --llion-on-secondary-container: 30, 25, 43;
+  --llion-on-tertiary: 255, 255, 255;
+  --llion-on-tertiary-container: 55, 11, 30;
+  --llion-on-surface: 28, 27, 31;
+  --llion-on-surface-variant: 73, 69, 78;
+  --llion-outline: 121, 116, 126;
+  --llion-outline-variant: 196, 199, 197;
+  --llion-surface-tint: 103, 80, 164;
+  --llion-inverse-surface: 49, 48, 51;
+  --llion-inverse-on-surface: 244, 239, 244;
+  --llion-inverse-primary: 208, 188, 255;
+
+  --color-sf-primary: var(--llion-primary);
+  --color-sf-primary-container: var(--llion-primary-container);
+  --color-sf-secondary: var(--llion-secondary);
+  --color-sf-secondary-container: var(--llion-secondary-container);
+  --color-sf-tertiary: var(--llion-tertiary);
+  --color-sf-tertiary-container: var(--llion-tertiary-container);
+  --color-sf-surface: var(--llion-surface);
+  --color-sf-surface-variant: var(--llion-surface-variant);
+  --color-sf-on-primary: var(--llion-on-primary);
+  --color-sf-on-primary-container: var(--llion-on-primary-container);
+  --color-sf-on-secondary: var(--llion-on-secondary);
+  --color-sf-on-secondary-container: var(--llion-on-secondary-container);
+  --color-sf-on-tertiary: var(--llion-on-tertiary);
+  --color-sf-on-tertiary-containe: var(--llion-on-tertiary-container);
+  --color-sf-on-surface: var(--llion-on-surface);
+  --color-sf-on-surface-variant: var(--llion-on-surface-variant);
+  --color-sf-outline: var(--llion-outline);
+  --color-sf-outline-variant: var(--llion-outline-variant);
+  --color-sf-surface-tint-color: var(--llion-surface-tint);
+  --color-sf-inverse-surface: var(--llion-inverse-surface);
+  --color-sf-inverse-on-surface: var(--llion-inverse-on-surface);
+  --color-sf-inverse-primary: var(--llion-inverse-primary);
+}
+
+html[data-llion-theme='blue'] {
+  --llion-primary: 25, 103, 168;
+  --llion-primary-container: 209, 228, 255;
+  --llion-secondary: 84, 95, 113;
+  --llion-secondary-container: 216, 226, 246;
+  --llion-tertiary: 0, 105, 114;
+  --llion-tertiary-container: 167, 239, 247;
+  --llion-surface: 255, 255, 255;
+  --llion-surface-variant: 222, 227, 235;
+  --llion-on-primary: 255, 255, 255;
+  --llion-on-primary-container: 0, 29, 54;
+  --llion-on-secondary: 255, 255, 255;
+  --llion-on-secondary-container: 17, 28, 43;
+  --llion-on-tertiary: 255, 255, 255;
+  --llion-on-tertiary-container: 0, 31, 35;
+  --llion-on-surface: 26, 28, 30;
+  --llion-on-surface-variant: 66, 71, 80;
+  --llion-outline: 114, 119, 129;
+  --llion-outline-variant: 194, 199, 208;
+  --llion-surface-tint: 25, 103, 168;
+  --llion-inverse-surface: 47, 48, 51;
+  --llion-inverse-on-surface: 240, 240, 244;
+  --llion-inverse-primary: 161, 201, 255;
+
+  --color-sf-primary: var(--llion-primary);
+  --color-sf-primary-container: var(--llion-primary-container);
+  --color-sf-secondary: var(--llion-secondary);
+  --color-sf-secondary-container: var(--llion-secondary-container);
+  --color-sf-tertiary: var(--llion-tertiary);
+  --color-sf-tertiary-container: var(--llion-tertiary-container);
+  --color-sf-surface: var(--llion-surface);
+  --color-sf-surface-variant: var(--llion-surface-variant);
+  --color-sf-on-primary: var(--llion-on-primary);
+  --color-sf-on-primary-container: var(--llion-on-primary-container);
+  --color-sf-on-secondary: var(--llion-on-secondary);
+  --color-sf-on-secondary-container: var(--llion-on-secondary-container);
+  --color-sf-on-tertiary: var(--llion-on-tertiary);
+  --color-sf-on-tertiary-containe: var(--llion-on-tertiary-container);
+  --color-sf-on-surface: var(--llion-on-surface);
+  --color-sf-on-surface-variant: var(--llion-on-surface-variant);
+  --color-sf-outline: var(--llion-outline);
+  --color-sf-outline-variant: var(--llion-outline-variant);
+  --color-sf-surface-tint-color: var(--llion-surface-tint);
+  --color-sf-inverse-surface: var(--llion-inverse-surface);
+  --color-sf-inverse-on-surface: var(--llion-inverse-on-surface);
+  --color-sf-inverse-primary: var(--llion-inverse-primary);
+}

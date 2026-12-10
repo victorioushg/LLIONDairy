@@ -1,0 +1,50 @@
+<ng-container *ngIf="vm$ | async as vm">
+  <div [hidden]="!phoneVisible">
+    <form
+      id="phone-detail-form"
+      class="phone-detail-form"
+      [formGroup]="phoneForm"
+    >
+      <div class="row">
+        <div class="col-md-12">
+          <h5>phone</h5>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6">
+          <ejs-dropdownlist
+            id="phone-type-ddl"
+            [dataSource]="phoneTypes$ | async"
+            placeholder="tipo de teléfono"
+            [fields]="phoneTypeFields"
+            formControlName="phonetypeddl"
+          ></ejs-dropdownlist>
+        </div>
+        <div class="col-md-6">
+          <ejs-dropdownlist
+            id="country-code"
+            [dataSource]="phoneCodes"
+            [fields]="phoneCountryFields"
+            placeholder="código internacional"
+            formControlName="countrycode"
+            [allowFiltering]="true"
+            [filterType]="filterType"
+          ></ejs-dropdownlist>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-12">
+          <ejs-maskedtextbox
+            id="phone-number"
+            placeholder="número de teléfono"
+            floatLabelType="Always"
+            formControlName="phonenumber"
+            [mask]="phoneMask"
+          ></ejs-maskedtextbox>
+        </div>
+      </div>
+    </form>
+  </div>
+</ng-container>

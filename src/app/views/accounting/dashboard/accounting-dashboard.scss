@@ -1,0 +1,127 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+}
+
+.acct-dash__title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: $llion-color-font;
+}
+
+.acct-dash__period {
+  margin: 2px 0 12px;
+  font-size: 12px;
+  color: $llion-color-dark-gray;
+}
+
+.acct-dash {
+  box-sizing: border-box;
+  height: calc(100vh - 124px);
+  overflow: auto;
+  padding: 12px 16px 24px;
+  background: $llion-color-white;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpi {
+  min-width: 0;
+  padding: 10px 12px;
+  background: $llion-color-primary-container;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.kpi--alert {
+  background: $llion-color-error-container;
+}
+
+.kpi__label {
+  display: block;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.kpi__value {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $llion-color-font;
+  text-overflow: ellipsis;
+}
+
+.acct-dash__empty,
+.panel__empty {
+  margin: 12px 0 0;
+  font-size: 12px;
+  color: $llion-color-dark-gray;
+}
+
+.chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 10px 12px 12px;
+  background: $llion-color-white;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.panel--wide {
+  grid-column: 1 / -1;
+}
+
+.panel h2 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $llion-color-font;
+}
+
+.journal-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: $llion-color-dark-gray;
+}
+
+.split {
+  display: flex;
+  height: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+  background: $llion-color-surface-variant;
+}
+
+.split__actual {
+  background: #c5b4e3;
+}
+
+.split__deferred {
+  background: #e4d7c8;
+}
+
+@media (max-width: 1100px) {
+  .kpi-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .chart-grid {
+    grid-template-columns: 1fr;
+  }
+}

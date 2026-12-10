@@ -1,0 +1,78 @@
+@use "variables" as *;
+
+:host {
+  display: block;
+}
+
+#class-statistics {
+  max-height: calc(100vh - 210px);
+  overflow: auto;
+  padding: 8px 4px 16px;
+}
+
+#class-statistics.is-disabled {
+  pointer-events: none;
+  opacity: 0.45;
+}
+
+.class-caption {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: $llion-color-font;
+}
+
+.years {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.years button {
+  padding: 4px 10px;
+  font-size: 12px;
+  color: $llion-color-font;
+  background: $llion-color-white;
+  border: 1px solid #5a70cc;
+  cursor: pointer;
+}
+
+.years button.is-selected {
+  font-weight: 600;
+  background: $llion-color-primary-container;
+}
+
+.kpi-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.kpi {
+  min-width: 0;
+  padding: 8px 10px;
+  background: $llion-color-primary-container;
+}
+
+.kpi__label {
+  display: block;
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.55);
+}
+
+.kpi__value {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: $llion-color-font;
+}
+
+.class-stats__empty {
+  margin: 16px 0;
+  font-size: 12px;
+  color: $llion-color-dark-gray;
+}
