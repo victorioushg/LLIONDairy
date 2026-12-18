@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   OnInit,
   ViewChild,
@@ -9,13 +10,16 @@ import {
   CommandClickEventArgs,
   CommandModel,
   GridComponent,
+  RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
 import { Observable } from 'rxjs';
-import MiniToolbar from '@assets/json/minitoolbar.json';
+import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
+import { ToastService } from '@shared/services/toastService';
+import { toastType } from '@shared/enums/enums';
 import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
 import { ISector } from './sector.model';
 import { SectorService } from './sector.service';
@@ -23,7 +27,7 @@ import { SectorService } from './sector.service';
 @Component({
   selector: 'llion-dairy-sectors',
   templateUrl: './sectors.component.html',
-  styleUrls: ['./sectors.component.scss'],
+  styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: false,
 })
@@ -33,14 +37,17 @@ export class SectorsComponent implements OnInit {
   sectors$!: Observable<ISector[]>;
   form!: FormGroup;
   commands!: CommandModel[];
-  toolbar = withToolbarTitle(MiniToolbar as object[], 'Sectores');
+  toolbar = withToolbarTitle(DairyToolbar as object[], 'Sectores');
   screenHeight = contentGridHeight();
   selected: ISector | null = null;
+  formEnabled = false;
 
   constructor(
     private fb: FormBuilder,
     private sectorService: SectorService,
-    private applicationService: ApplicationService
+    private applicationService: ApplicationService,
+    private toastService: ToastService,
+    private cdr: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -57,53 +64,119 @@ export class SectorsComponent implements OnInit {
       notes: [''],
     });
     this.sectors$ = this.sectorService.list$();
-    this.resetForm();
+    this.setFormEnabled(false);
+    this.resetForm(false);
   }
 
   onToolbarClick(args: ClickEventArgs): void {
-    if (args.item?.id === 'add') {
-      this.resetForm();
+    const id = this.toolbarItemId(args);
+    if (id === 'add') {
+      this.startCreate();
+      args.cancel = true;
+    } else if (id === 'edit') {
+      this.startEdit();
+      args.cancel = true;
     }
   }
 
   onRowSelected(args: RowSelectEventArgs): void {
     const row = args.data as ISector;
+    if (!row?.sectorId) {
+      return;
+    }
     this.selected = row;
     this.form.patchValue(row);
+    this.setFormEnabled(false);
+  }
+
+  onRecordDoubleClick(args: RecordDoubleClickEventArgs): void {
+    const row = (args.rowData ?? this.selected) as ISector | null;
+    if (row?.sectorId) {
+      this.selected = row;
+      this.form.patchValue(row);
+      this.setFormEnabled(true);
+    }
   }
 
   commandClick(args: CommandClickEventArgs): void {
     const row = args.rowData as ISector;
     if (args.commandColumn?.type === 'Delete' && row?.sectorId) {
       this.sectorService.delete(row.sectorId).subscribe();
-      this.resetForm();
+      this.resetForm(false);
     }
   }
 
   save(): void {
+    if (!this.formEnabled) {
+      return;
+    }
     if (this.form.invalid) {
       this.form.markAllAsTouched();
       return;
     }
     const organizationId =
-      this.applicationService.workingOrganization?.organizationId ??
-      0;
+      this.applicationService.workingOrganization?.organizationId ?? 0;
     const payload: ISector = {
       ...this.form.getRawValue(),
       organizationId,
       createdBy: 'dairy.dev',
     };
-    this.sectorService.save(payload).subscribe(() => this.resetForm());
+    this.sectorService.save(payload).subscribe(() => this.resetForm(false));
   }
 
-  resetForm(): void {
+  cancelEdit(): void {
+    if (this.selected?.sectorId) {
+      this.form.patchValue(this.selected);
+      this.setFormEnabled(false);
+    } else {
+      this.resetForm(false);
+    }
+  }
+
+  private startCreate(): void {
     this.selected = null;
-    this.form.reset({
-      sectorId: 0,
-      code: '',
-      name: '',
-      notes: '',
-    });
+    this.form.reset({ sectorId: 0, code: '', name: '', notes: '' });
     this.grid?.clearSelection();
+    this.setFormEnabled(true);
+  }
+
+  private startEdit(): void {
+    if (!this.selected?.sectorId) {
+      this.toastService.showMyToast(
+        'Seleccione un registro para editar.',
+        toastType.error
+      );
+      return;
+    }
+    this.setFormEnabled(true);
+  }
+
+  private resetForm(enable: boolean): void {
+    this.selected = null;
+    this.form.reset({ sectorId: 0, code: '', name: '', notes: '' });
+    this.grid?.clearSelection();
+    this.setFormEnabled(enable);
+  }
+
+  private setFormEnabled(enabled: boolean): void {
+    this.formEnabled = enabled;
+    if (enabled) {
+      this.form.enable({ emitEvent: false });
+    } else {
+      this.form.disable({ emitEvent: false });
+    }
+    this.cdr.markForCheck();
+  }
+
+  private toolbarItemId(args: ClickEventArgs): string {
+    const target = args.originalEvent?.target as HTMLElement | undefined;
+    if (args.item?.id) {
+      return String(args.item.id).split('_').pop() ?? '';
+    }
+    return (
+      target?.closest('button')?.id.split('_').pop() ||
+      target?.id.split('_').pop() ||
+      ''
+    );
   }
 }

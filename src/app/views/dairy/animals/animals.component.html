@@ -1,44 +1,383 @@
-<div class="container">
+<div class="container animals-ficha">
   <div class="row">
-    <div class="col-lg-7">
-      <ejs-grid
-        #grid
-        [dataSource]="animals$ | async"
-        [toolbar]="toolbar"
-        [height]="screenHeight"
-        [allowFiltering]="true"
-        (toolbarClick)="onToolbarClick($event)"
-        (rowSelected)="onRowSelected($event)"
-        (commandClick)="commandClick($event)"
-      >
-        <e-columns>
-          <e-column width="50" [commands]="commands"></e-column>
-          <e-column field="code" headerText="código" width="90"></e-column>
-          <e-column field="name" headerText="nombre" width="120"></e-column>
-          <e-column field="breedName" headerText="raza" width="110"></e-column>
-          <e-column field="pastureName" headerText="potrero" width="120"></e-column>
-          <e-column field="animalId" [isPrimaryKey]="true" [visible]="false"></e-column>
-        </e-columns>
-      </ejs-grid>
-    </div>
     <div class="col-lg-5">
-      <form [formGroup]="form" class="p-3" (ngSubmit)="save()">
-        <h5>{{ selected?.animalId ? 'Editar animal' : 'Nuevo animal' }}</h5>
-        <ejs-textbox placeholder="Código / arete" floatLabelType="Auto" formControlName="code"></ejs-textbox>
-        <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name"></ejs-textbox>
-        <ejs-dropdownlist placeholder="Sexo" floatLabelType="Auto" formControlName="sex" [dataSource]="sexOptions" [fields]="optionFields"></ejs-dropdownlist>
-        <ejs-dropdownlist placeholder="Ingreso" floatLabelType="Auto" formControlName="entryType" [dataSource]="entryOptions" [fields]="optionFields"></ejs-dropdownlist>
-        <ejs-datepicker placeholder="Nacimiento" floatLabelType="Auto" formControlName="birthDate"></ejs-datepicker>
-        <ejs-datepicker placeholder="Fecha ingreso" floatLabelType="Auto" formControlName="entryDate"></ejs-datepicker>
-        <ejs-dropdownlist placeholder="Raza" floatLabelType="Auto" formControlName="breedId" [dataSource]="(breeds$ | async)!" [fields]="breedFields" [allowFiltering]="true"></ejs-dropdownlist>
-        <ejs-dropdownlist placeholder="Potrero" floatLabelType="Auto" formControlName="pastureId" [dataSource]="(pastures$ | async)!" [fields]="pastureFields" [allowFiltering]="true"></ejs-dropdownlist>
-        <ejs-textbox placeholder="Color" floatLabelType="Auto" formControlName="color"></ejs-textbox>
-        <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes"></ejs-textbox>
-        <div class="mt-3 d-flex gap-2">
-          <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
-          <button ejs-button cssClass="e-outline" type="button" (click)="resetForm()">Limpiar</button>
-        </div>
-      </form>
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="animals$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="code" headerText="código" width="90"></e-column>
+            <e-column field="name" headerText="nombre" width="120"></e-column>
+            <e-column field="breedName" headerText="raza" width="110"></e-column>
+            <e-column field="pastureName" headerText="potrero" width="120"></e-column>
+            <e-column field="animalId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+
+    <div class="col-lg-7">
+      <ejs-tab
+        id="animalTabs"
+        #animalTabs
+        loadOn="Init"
+        cssClass="animals-tabs"
+        (selected)="onAnimalTabSelected($event)"
+      >
+        <e-tabitems>
+          <e-tabitem [header]="headerText[0]">
+            <ng-template #content>
+              <div class="dairy-edit-panel dairy-edit-panel--scroll">
+                <h5 class="dairy-edit-panel__title">
+                  {{ formEnabled ? (selected?.animalId ? 'editar ficha animal' : 'nuevo animal') : 'ficha animal' }}
+                </h5>
+                <form [formGroup]="form" (ngSubmit)="save()">
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Identificación</h6>
+                    <div class="ficha-grid">
+                      <ejs-textbox placeholder="Código animal *" floatLabelType="Auto" formControlName="code" [cssClass]="fieldError('code')" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Nombre animal" floatLabelType="Auto" formControlName="name" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-dropdownlist placeholder="Ingreso" floatLabelType="Auto" formControlName="entryType" [dataSource]="entryOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-datepicker placeholder="Fecha nacimiento" floatLabelType="Auto" formControlName="birthDate" [enabled]="formEnabled"></ejs-datepicker>
+                      <ejs-datepicker placeholder="Fecha compra / ingreso" floatLabelType="Auto" formControlName="entryDate" [enabled]="formEnabled"></ejs-datepicker>
+                      <ejs-dropdownlist placeholder="Sexo" floatLabelType="Auto" formControlName="sex" [dataSource]="sexOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                    </div>
+                    <div class="ficha-checks">
+                      <ejs-checkbox label="de Monta" formControlName="isBreedingMale" [disabled]="!formEnabled"></ejs-checkbox>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Ubicación</h6>
+                    <div class="ficha-grid">
+                      <ejs-dropdownlist placeholder="Potrero *" floatLabelType="Auto" formControlName="pastureId" [cssClass]="fieldError('pastureId')" [dataSource]="(pastures$ | async)!" [fields]="pastureFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Lote" floatLabelType="Auto" formControlName="lotId" [dataSource]="(lots$ | async)!" [fields]="lotFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Estado</h6>
+                    <div class="ficha-grid">
+                      <ejs-dropdownlist placeholder="Salud" floatLabelType="Auto" formControlName="healthStatus" [dataSource]="healthOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Estado actual" floatLabelType="Auto" formControlName="currentStatus" [dataSource]="currentStatusOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Estado reproductivo" floatLabelType="Auto" formControlName="reproductiveStatus" [dataSource]="reproOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                    </div>
+                    <div class="ficha-checks">
+                      <ejs-checkbox label="Animal seleccionado para descarte" formControlName="isCullSelected" [disabled]="!formEnabled"></ejs-checkbox>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Genealogía</h6>
+                    <div class="ficha-grid">
+                      <ejs-dropdownlist placeholder="Cód. Madre" floatLabelType="Auto" formControlName="motherId" [cssClass]="fieldError('motherId')" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Donadora" floatLabelType="Auto" formControlName="donorId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Cód. Padre" floatLabelType="Auto" formControlName="fatherId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-dropdownlist placeholder="Padre: Monta / IA" floatLabelType="Auto" formControlName="fatherServiceType" [dataSource]="fatherServiceOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                    </div>
+                    <div class="ficha-checks">
+                      <ejs-checkbox label="Transferencia Embrión (TE)" formControlName="embryoTransfer" [disabled]="!formEnabled"></ejs-checkbox>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Atributos</h6>
+                    <div class="ficha-grid">
+                      <ejs-dropdownlist placeholder="Raza" floatLabelType="Auto" formControlName="breedId" [dataSource]="(breeds$ | async)!" [fields]="breedFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-textbox placeholder="Procedencia" floatLabelType="Auto" formControlName="origin" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-numerictextbox placeholder="Peso compra" floatLabelType="Auto" formControlName="purchaseWeight" [decimals]="2" [enabled]="formEnabled"></ejs-numerictextbox>
+                      <ejs-numerictextbox placeholder="Precio compra" floatLabelType="Auto" formControlName="purchasePrice" [decimals]="2" [enabled]="formEnabled"></ejs-numerictextbox>
+                      <ejs-textbox placeholder="Color" floatLabelType="Auto" formControlName="color" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Hierro" floatLabelType="Auto" formControlName="brandMark" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-numerictextbox placeholder="Nro. hierros" floatLabelType="Auto" formControlName="brandCount" [decimals]="0" [enabled]="formEnabled"></ejs-numerictextbox>
+                      <ejs-textbox placeholder="Composición racial" floatLabelType="Auto" formControlName="racialComposition" [enabled]="formEnabled"></ejs-textbox>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Registro / inventario</h6>
+                    <div class="ficha-grid">
+                      <ejs-textbox placeholder="Id. electrónica" floatLabelType="Auto" formControlName="electronicId" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Tipo explotación" floatLabelType="Auto" formControlName="exploitationType" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Calidad animal" floatLabelType="Auto" formControlName="animalQuality" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-dropdownlist placeholder="Inventario" floatLabelType="Auto" formControlName="inventoryStatus" [dataSource]="inventoryOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+                      <ejs-datepicker placeholder="Fecha inventario" floatLabelType="Auto" formControlName="inventoryDate" [enabled]="formEnabled"></ejs-datepicker>
+                      <ejs-textbox placeholder="Nro. de registro" floatLabelType="Auto" formControlName="registrationNumber" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Asociación ganadera" floatLabelType="Auto" formControlName="livestockAssociation" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-datepicker placeholder="Fecha registro" floatLabelType="Auto" formControlName="registrationDate" [enabled]="formEnabled"></ejs-datepicker>
+                      <ejs-textbox placeholder="Clasificación" floatLabelType="Auto" formControlName="classification" [enabled]="formEnabled"></ejs-textbox>
+                      <ejs-textbox placeholder="Tipo registro" floatLabelType="Auto" formControlName="registrationType" [enabled]="formEnabled"></ejs-textbox>
+                    </div>
+                    <div class="ficha-checks">
+                      <ejs-checkbox label="Tatuado" formControlName="isTattooed" [disabled]="!formEnabled"></ejs-checkbox>
+                      <ejs-checkbox label="Herrado" formControlName="isBranded" [disabled]="!formEnabled"></ejs-checkbox>
+                      <ejs-checkbox label="Descornado" formControlName="isDehorned" [disabled]="!formEnabled"></ejs-checkbox>
+                    </div>
+                  </div>
+
+                  <div class="ficha-section">
+                    <h6 class="ficha-section__title">Comentarios ficha</h6>
+                    <ejs-textbox
+                      placeholder="Comentarios"
+                      floatLabelType="Auto"
+                      formControlName="notes"
+                      [multiline]="true"
+                      [enabled]="formEnabled"
+                    ></ejs-textbox>
+                  </div>
+
+                  <p class="ficha-required-hint">
+                    * Código y potrero son obligatorios. Si el ingreso es Nacimiento, también el código de la madre.
+                  </p>
+                  <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+                    <button ejs-button cssClass="e-primary" type="button" (click)="save()">Guardar</button>
+                    <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+                  </div>
+                </form>
+
+                <div class="animals-docs" *ngIf="selected?.animalId">
+                  <h5 class="animals-docs__title">
+                    Documentos del animal {{ selected?.code }}
+                  </h5>
+                  <div class="row">
+                    <div class="col-lg-7">
+                      <div [class.disablegrid]="docFormEnabled" [class.wrapper-grid]="true">
+                        <ejs-grid
+                          #docGrid
+                          [dataSource]="documents$ | async"
+                          [toolbar]="docToolbar"
+                          [height]="docGridHeight"
+                          (toolbarClick)="onDocToolbarClick($event)"
+                          (rowSelected)="onDocRowSelected($event)"
+                          (recordDoubleClick)="onDocRecordDoubleClick($event)"
+                          (commandClick)="docCommandClick($event)"
+                        >
+                          <e-columns>
+                            <e-column width="50" [commands]="docCommands"></e-column>
+                            <e-column field="documentId" headerText="id" width="70"></e-column>
+                            <e-column field="documentName" headerText="nombre" width="140"></e-column>
+                            <e-column field="commentary" headerText="comentario" width="140"></e-column>
+                            <e-column field="fileName" headerText="archivo" width="120"></e-column>
+                          </e-columns>
+                        </ejs-grid>
+                      </div>
+                    </div>
+                    <div class="col-lg-5">
+                      <div class="dairy-edit-panel">
+                        <h5 class="dairy-edit-panel__title">
+                          {{ docFormEnabled ? (selectedDoc?.documentId ? 'editar documento' : 'nuevo documento') : 'documento' }}
+                        </h5>
+                        <form [formGroup]="docForm" (ngSubmit)="saveDocument()">
+                          <ejs-textbox placeholder="Nombre del documento *" floatLabelType="Auto" formControlName="documentName" [enabled]="docFormEnabled"></ejs-textbox>
+                          <ejs-textbox placeholder="Comentario" floatLabelType="Auto" formControlName="commentary" [multiline]="true" [enabled]="docFormEnabled"></ejs-textbox>
+                          <div class="doc-file" *ngIf="docFormEnabled">
+                            <label class="doc-file__label">Archivo (imagen, PDF, CSV, etc.)</label>
+                            <input type="file" (change)="onFileSelected($event)" accept="image/*,.pdf,.csv,.xls,.xlsx,.doc,.docx,.txt" />
+                            <small *ngIf="pendingFile">Seleccionado: {{ pendingFile.name }}</small>
+                            <small *ngIf="!pendingFile && selectedDoc?.fileName">Actual: {{ selectedDoc?.fileName }}</small>
+                          </div>
+                          <div class="dairy-edit-panel__actions" *ngIf="docFormEnabled">
+                            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+                            <button ejs-button cssClass="e-outline" type="button" (click)="cancelDocEdit()">Cancelar</button>
+                          </div>
+                          <div class="dairy-edit-panel__actions" *ngIf="!docFormEnabled && selectedDoc?.documentId">
+                            <button ejs-button cssClass="e-outline" type="button" (click)="downloadSelectedDoc()">Descargar</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[1]">
+            <ng-template #content>
+              <div class="animal-services" *ngIf="selected?.animalId; else noAnimalServices">
+                <div class="row">
+                  <div class="col-lg-7">
+                    <div [class.disablegrid]="svcFormEnabled" [class.wrapper-grid]="true">
+                      <ejs-grid
+                        #svcGrid
+                        [dataSource]="animalServices$ | async"
+                        [toolbar]="svcToolbar"
+                        [height]="svcGridHeight"
+                        (toolbarClick)="onSvcToolbarClick($event)"
+                        (rowSelected)="onSvcRowSelected($event)"
+                        (recordDoubleClick)="onSvcRecordDoubleClick($event)"
+                        (commandClick)="svcCommandClick($event)"
+                      >
+                        <e-columns>
+                          <e-column width="50" [commands]="svcCommands"></e-column>
+                          <e-column field="serviceDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+                          <e-column field="femaleCode" headerText="hembra" width="100"></e-column>
+                          <e-column field="maleCode" headerText="macho" width="100"></e-column>
+                          <e-column field="technician" headerText="técnico" width="110"></e-column>
+                          <e-column field="serviceId" [isPrimaryKey]="true" [visible]="false"></e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="dairy-edit-panel">
+                      <h5 class="dairy-edit-panel__title">
+                        {{ svcFormEnabled ? (selectedSvc?.serviceId ? 'editar servicio' : 'nuevo servicio') : 'servicio' }}
+                        <small *ngIf="selected?.code"> · {{ selected?.code }}</small>
+                      </h5>
+                      <form [formGroup]="svcForm" (ngSubmit)="saveService()">
+                        <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="serviceDate" [enabled]="svcFormEnabled"></ejs-datepicker>
+                        <ejs-dropdownlist placeholder="Hembra" floatLabelType="Auto" formControlName="femaleAnimalId" [dataSource]="(females$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="svcFemaleFieldEnabled"></ejs-dropdownlist>
+                        <ejs-dropdownlist placeholder="Macho (opcional)" floatLabelType="Auto" formControlName="maleAnimalId" [dataSource]="(males$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="svcMaleFieldEnabled"></ejs-dropdownlist>
+                        <ejs-dropdownlist placeholder="Tipo" floatLabelType="Auto" formControlName="serviceType" [dataSource]="serviceTypeOptions" [fields]="optionFields" [enabled]="svcFormEnabled"></ejs-dropdownlist>
+                        <ejs-textbox placeholder="Técnico" floatLabelType="Auto" formControlName="technician" [enabled]="svcFormEnabled"></ejs-textbox>
+                        <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="svcFormEnabled"></ejs-textbox>
+                        <div class="dairy-edit-panel__actions" *ngIf="svcFormEnabled">
+                          <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+                          <button ejs-button cssClass="e-outline" type="button" (click)="cancelSvcEdit()">Cancelar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noAnimalServices>
+                <div class="animal-services__empty">
+                  Seleccione un animal para ver o registrar sus servicios.
+                </div>
+              </ng-template>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[2]">
+            <ng-template #content>
+              <div class="animal-services" *ngIf="selected?.animalId; else noAnimalPalp">
+                <div class="animal-services__empty" *ngIf="!isSelectedFemale">
+                  Palpaciones solo están disponibles cuando el sexo del animal es Hembra.
+                </div>
+                <div class="row" *ngIf="isSelectedFemale">
+                  <div class="col-lg-7">
+                    <div [class.disablegrid]="palpFormEnabled" [class.wrapper-grid]="true">
+                      <ejs-grid
+                        #palpGrid
+                        [dataSource]="animalPalpations$ | async"
+                        [toolbar]="palpToolbar"
+                        [height]="svcGridHeight"
+                        (toolbarClick)="onPalpToolbarClick($event)"
+                        (rowSelected)="onPalpRowSelected($event)"
+                        (recordDoubleClick)="onPalpRecordDoubleClick($event)"
+                        (commandClick)="palpCommandClick($event)"
+                      >
+                        <e-columns>
+                          <e-column width="50" [commands]="palpCommands"></e-column>
+                          <e-column field="palpationDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+                          <e-column field="result" headerText="resultado" width="90"></e-column>
+                          <e-column field="daysPregnant" headerText="días" width="80"></e-column>
+                          <e-column field="technician" headerText="técnico" width="110"></e-column>
+                          <e-column field="palpationId" [isPrimaryKey]="true" [visible]="false"></e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="dairy-edit-panel">
+                      <h5 class="dairy-edit-panel__title">
+                        {{ palpFormEnabled ? (selectedPalp?.palpationId ? 'editar palpación' : 'nueva palpación') : 'palpación' }}
+                        <small *ngIf="selected?.code"> · {{ selected?.code }}</small>
+                      </h5>
+                      <form [formGroup]="palpForm">
+                        <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="palpationDate" [enabled]="palpFormEnabled"></ejs-datepicker>
+                        <ejs-dropdownlist placeholder="Resultado" floatLabelType="Auto" formControlName="result" [dataSource]="palpResultOptions" [fields]="optionFields" [enabled]="palpFormEnabled"></ejs-dropdownlist>
+                        <ejs-numerictextbox placeholder="Días preñez" floatLabelType="Auto" formControlName="daysPregnant" format="n0" [enabled]="palpFormEnabled"></ejs-numerictextbox>
+                        <ejs-datepicker placeholder="Parto esperado" floatLabelType="Auto" formControlName="expectedCalvingDate" [enabled]="palpFormEnabled"></ejs-datepicker>
+                        <ejs-textbox placeholder="Técnico" floatLabelType="Auto" formControlName="technician" [enabled]="palpFormEnabled"></ejs-textbox>
+                        <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="palpFormEnabled"></ejs-textbox>
+                        <div class="dairy-edit-panel__actions" *ngIf="palpFormEnabled">
+                          <button ejs-button cssClass="e-primary" type="button" (click)="savePalpation()">Guardar</button>
+                          <button ejs-button cssClass="e-outline" type="button" (click)="cancelPalpEdit()">Cancelar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noAnimalPalp>
+                <div class="animal-services__empty">
+                  Seleccione una hembra para ver o registrar palpaciones.
+                </div>
+              </ng-template>
+            </ng-template>
+          </e-tabitem>
+
+          <e-tabitem [header]="headerText[3]">
+            <ng-template #content>
+              <div class="animal-services" *ngIf="selected?.animalId; else noAnimalBirth">
+                <div class="animal-services__empty" *ngIf="!isSelectedFemale">
+                  Partos solo están disponibles cuando el sexo del animal es Hembra.
+                </div>
+                <div class="row" *ngIf="isSelectedFemale">
+                  <div class="col-lg-7">
+                    <div [class.disablegrid]="birthFormEnabled" [class.wrapper-grid]="true">
+                      <ejs-grid
+                        #birthGrid
+                        [dataSource]="animalBirths$ | async"
+                        [toolbar]="birthToolbar"
+                        [height]="svcGridHeight"
+                        (toolbarClick)="onBirthToolbarClick($event)"
+                        (rowSelected)="onBirthRowSelected($event)"
+                        (recordDoubleClick)="onBirthRecordDoubleClick($event)"
+                        (commandClick)="birthCommandClick($event)"
+                      >
+                        <e-columns>
+                          <e-column width="50" [commands]="birthCommands"></e-column>
+                          <e-column field="birthDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+                          <e-column field="calfCode" headerText="cría" width="110"></e-column>
+                          <e-column field="calvesCount" headerText="crías" width="70"></e-column>
+                          <e-column field="ease" headerText="facilidad" width="100"></e-column>
+                          <e-column field="birthId" [isPrimaryKey]="true" [visible]="false"></e-column>
+                        </e-columns>
+                      </ejs-grid>
+                    </div>
+                  </div>
+                  <div class="col-lg-5">
+                    <div class="dairy-edit-panel">
+                      <h5 class="dairy-edit-panel__title">
+                        {{ birthFormEnabled ? (selectedBirth?.birthId ? 'editar parto' : 'nuevo parto') : 'parto' }}
+                        <small *ngIf="selected?.code"> · madre {{ selected?.code }}</small>
+                      </h5>
+                      <form [formGroup]="birthForm">
+                        <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="birthDate" [enabled]="birthFormEnabled"></ejs-datepicker>
+                        <ejs-dropdownlist placeholder="Padre (opcional)" floatLabelType="Auto" formControlName="fatherId" [dataSource]="(males$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="birthFormEnabled"></ejs-dropdownlist>
+                        <ejs-dropdownlist placeholder="Cría registrada (opcional)" floatLabelType="Auto" formControlName="calfAnimalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="birthFormEnabled"></ejs-dropdownlist>
+                        <ejs-numerictextbox placeholder="N° crías" floatLabelType="Auto" formControlName="calvesCount" format="n0" [enabled]="birthFormEnabled"></ejs-numerictextbox>
+                        <ejs-textbox placeholder="Facilidad" floatLabelType="Auto" formControlName="ease" [enabled]="birthFormEnabled"></ejs-textbox>
+                        <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="birthFormEnabled"></ejs-textbox>
+                        <div class="dairy-edit-panel__actions" *ngIf="birthFormEnabled">
+                          <button ejs-button cssClass="e-primary" type="button" (click)="saveBirth()">Guardar</button>
+                          <button ejs-button cssClass="e-outline" type="button" (click)="cancelBirthEdit()">Cancelar</button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <ng-template #noAnimalBirth>
+                <div class="animal-services__empty">
+                  Seleccione una hembra para ver o registrar partos.
+                </div>
+              </ng-template>
+            </ng-template>
+          </e-tabitem>
+        </e-tabitems>
+      </ejs-tab>
     </div>
   </div>
 </div>

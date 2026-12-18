@@ -45,6 +45,66 @@ export const ROUTES: Routes = [
           ),
       },
       {
+        path: 'dairy/services',
+        redirectTo: 'dairy/animals',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dairy/palpations',
+        redirectTo: 'dairy/animals',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dairy/births',
+        redirectTo: 'dairy/animals',
+        pathMatch: 'full',
+      },
+      {
+        path: 'dairy/vaccines',
+        loadChildren: () =>
+          import('@views/dairy/vaccines/vaccines.module').then(
+            (m) => m.VaccinesModule
+          ),
+      },
+      {
+        path: 'dairy/vaccinations',
+        loadChildren: () =>
+          import('@views/dairy/vaccinations/vaccinations.module').then(
+            (m) => m.VaccinationsModule
+          ),
+      },
+      {
+        path: 'dairy/weights',
+        loadChildren: () =>
+          import('@views/dairy/weights/weights.module').then(
+            (m) => m.WeightsModule
+          ),
+      },
+      {
+        path: 'dairy/milk',
+        loadChildren: () =>
+          import('@views/dairy/milk/milk.module').then((m) => m.MilkModule),
+      },
+      {
+        path: 'dairy/relocations',
+        loadChildren: () =>
+          import('@views/dairy/relocations/relocations.module').then(
+            (m) => m.RelocationsModule
+          ),
+      },
+      {
+        path: 'dairy/sales',
+        loadChildren: () =>
+          import('@views/dairy/sales/sales.module').then((m) => m.SalesModule),
+      },
+      {
+        path: 'dairy/deaths',
+        loadChildren: () =>
+          import('@views/dairy/deaths/deaths.module').then(
+            (m) => m.DeathsModule
+          ),
+      },
+      {
         path: 'dairy/coming-soon',
         loadChildren: () =>
           import('@views/dairy/coming-soon/coming-soon.module').then(

@@ -1,0 +1,44 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-7">
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="weights$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="weightDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+            <e-column field="animalCode" headerText="animal" width="110"></e-column>
+            <e-column field="weightKg" headerText="peso kg" width="100" format="n2"></e-column>
+            <e-column field="notes" headerText="notas" width="180"></e-column>
+            <e-column field="weightId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.weightId ? 'editar peso' : 'nuevo peso') : 'peso' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="weightDate" [enabled]="formEnabled"></ejs-datepicker>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-numerictextbox placeholder="Peso kg *" floatLabelType="Auto" formControlName="weightKg" [decimals]="2" format="n2" [min]="0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="formEnabled"></ejs-textbox>
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

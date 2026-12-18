@@ -1,6 +1,6 @@
 import { Injectable, NgZone } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { throwError } from 'rxjs';
+import { Observable, throwError } from 'rxjs';
 import { ToastService } from './toastService';
 import { toastType } from '@shared/enums/enums';
 
@@ -13,7 +13,8 @@ export class ErrorHandlerService {
     private ngZone: NgZone
   ) {}
 
-  handleError(error: unknown) {
+  /** Arrow so catchError(this.errorHandlerService.handleError) keeps `this`. */
+  handleError = (error: unknown): Observable<never> => {
     let errorMessage = 'Unexpected error';
 
     if (error instanceof HttpErrorResponse) {
@@ -37,5 +38,5 @@ export class ErrorHandlerService {
       this.toastService.showMyToast(errorMessage, toastType.error);
     });
     return throwError(() => errorMessage);
-  }
+  };
 }

@@ -13,7 +13,7 @@
   },
   {
     "nodeId": "02",
-    "nodeText": "finca",
+    "nodeText": "hato / finca",
     "image": "../../assets/images/icons8/24/icons8-document-24.png",
     "nodeChild": [
       {
@@ -30,44 +30,15 @@
         "nodeId": "02-03",
         "nodeText": "lotes",
         "image": "../../assets/images/transparent-icon.png"
-      }
-    ]
-  },
-  {
-    "nodeId": "03",
-    "nodeText": "hato",
-    "image": "../../assets/images/icons8/24/icons8-human-resources-24.png",
-    "nodeChild": [
+      },
       {
-        "nodeId": "03-01",
+        "nodeId": "02-04",
         "nodeText": "razas",
         "image": "../../assets/images/transparent-icon.png"
       },
       {
-        "nodeId": "03-02",
+        "nodeId": "02-05",
         "nodeText": "animales",
-        "image": "../../assets/images/transparent-icon.png"
-      }
-    ]
-  },
-  {
-    "nodeId": "04",
-    "nodeText": "reproducción",
-    "image": "../../assets/images/icons8/24/icons8-process-24.png",
-    "nodeChild": [
-      {
-        "nodeId": "04-01",
-        "nodeText": "servicios",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
-        "nodeId": "04-02",
-        "nodeText": "palpaciones",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
-        "nodeId": "04-03",
-        "nodeText": "partos",
         "image": "../../assets/images/transparent-icon.png"
       }
     ]

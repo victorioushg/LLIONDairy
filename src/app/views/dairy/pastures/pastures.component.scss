@@ -1,10 +1,1 @@
-:host {
-  display: block;
-}
-
-form ejs-textbox,
-form ejs-dropdownlist,
-form ejs-numerictextbox {
-  display: block;
-  margin-bottom: 0.75rem;
-}
+@import '../shared/dairy-crud.scss';

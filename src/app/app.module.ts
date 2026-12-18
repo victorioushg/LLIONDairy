@@ -45,7 +45,11 @@ export function tokenGetter() {
     JwtModule.forRoot({
       config: {
         tokenGetter: tokenGetter,
-        allowedDomains: ['localhost:5056', 'localhost:7285'],
+        allowedDomains: [
+          'localhost:44301',
+          'localhost:5056',
+          'localhost:7285',
+        ],
         disallowedRoutes: [],
       },
     }),

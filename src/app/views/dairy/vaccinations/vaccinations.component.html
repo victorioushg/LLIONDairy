@@ -1,0 +1,49 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-7">
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="vaccinations$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="vaccinationDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+            <e-column field="animalCode" headerText="animal" width="100"></e-column>
+            <e-column field="vaccineName" headerText="vacuna" width="140"></e-column>
+            <e-column field="dose" headerText="dosis" width="90"></e-column>
+            <e-column field="lotNumber" headerText="lote" width="100"></e-column>
+            <e-column field="technician" headerText="técnico" width="120"></e-column>
+            <e-column field="vaccinationId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.vaccinationId ? 'editar vacunación' : 'nueva vacunación') : 'vacunación' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="vaccinationDate" [enabled]="formEnabled"></ejs-datepicker>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Vacuna *" floatLabelType="Auto" formControlName="vaccineId" [dataSource]="(vaccines$ | async)!" [fields]="vaccineFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-textbox placeholder="Dosis" floatLabelType="Auto" formControlName="dose" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Nro. lote" floatLabelType="Auto" formControlName="lotNumber" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Técnico" floatLabelType="Auto" formControlName="technician" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="formEnabled"></ejs-textbox>
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

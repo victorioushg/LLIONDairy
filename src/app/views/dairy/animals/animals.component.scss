@@ -1,7 +1,112 @@
-:host { display: block; }
-form ejs-textbox,
-form ejs-dropdownlist,
-form ejs-datepicker {
+.animals-ficha {
+  padding-bottom: 1.5rem;
+}
+
+:host ::ng-deep .animals-tabs.e-tab .e-tab-header {
+  background: transparent;
+}
+
+:host ::ng-deep .animals-tabs.e-tab .e-content {
+  overflow: visible;
+}
+
+.dairy-edit-panel--scroll {
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+  padding-top: 0.5rem;
+}
+
+.animal-services {
+  padding: 0.5rem 0.25rem 1rem;
+}
+
+.animal-services__empty {
+  padding: 1.5rem 0.75rem;
+  opacity: 0.7;
+  font-size: 0.95rem;
+}
+
+.ficha-section {
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.ficha-section__title {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  opacity: 0.75;
+}
+
+.ficha-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 0.75rem;
+}
+
+.ficha-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  margin: 0.35rem 0 0.5rem;
+}
+
+.ficha-required-hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+:host ::ng-deep .e-error .e-float-input,
+:host ::ng-deep ejs-textbox.e-error .e-input-group,
+:host ::ng-deep ejs-dropdownlist.e-error .e-input-group {
+  border-color: #c62828;
+}
+
+.animals-docs {
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 2px solid rgba(0, 0, 0, 0.08);
+}
+
+.animals-docs__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.doc-file {
+  margin: 0.5rem 0 1rem;
+}
+
+.doc-file__label {
   display: block;
-  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  margin-bottom: 0.35rem;
+  opacity: 0.8;
+}
+
+.doc-file input[type='file'] {
+  display: block;
+  width: 100%;
+  font-size: 0.85rem;
+}
+
+.doc-file small {
+  display: block;
+  margin-top: 0.35rem;
+  opacity: 0.7;
+}
+
+@media (max-width: 991px) {
+  .ficha-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dairy-edit-panel--scroll {
+    max-height: none;
+  }
 }

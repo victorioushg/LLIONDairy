@@ -1,83 +1,54 @@
 <div class="container">
   <div class="row">
     <div class="col-lg-7">
-      <ejs-grid
-        #grid
-        [dataSource]="pastures$ | async"
-        [toolbar]="toolbar"
-        [height]="screenHeight"
-        [allowFiltering]="true"
-        (toolbarClick)="onToolbarClick($event)"
-        (rowSelected)="onRowSelected($event)"
-        (commandClick)="commandClick($event)"
-      >
-        <e-columns>
-          <e-column width="50" [commands]="commands"></e-column>
-          <e-column field="code" headerText="código" width="90"></e-column>
-          <e-column field="name" headerText="nombre" width="160"></e-column>
-          <e-column
-            field="sectorName"
-            headerText="sector"
-            width="140"
-          ></e-column>
-          <e-column field="areaHa" headerText="ha" width="70"></e-column>
-          <e-column
-            field="pastureId"
-            [isPrimaryKey]="true"
-            [visible]="false"
-          ></e-column>
-        </e-columns>
-      </ejs-grid>
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="pastures$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="code" headerText="código" width="90"></e-column>
+            <e-column field="name" headerText="nombre" width="160"></e-column>
+            <e-column field="sectorName" headerText="sector" width="140"></e-column>
+            <e-column field="areaHa" headerText="ha" width="70"></e-column>
+            <e-column field="pastureId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
     </div>
     <div class="col-lg-5">
-      <form [formGroup]="form" class="p-3" (ngSubmit)="save()">
-        <h5>{{ selected?.pastureId ? 'Editar potrero' : 'Nuevo potrero' }}</h5>
-        <ejs-dropdownlist
-          placeholder="Sector"
-          floatLabelType="Auto"
-          formControlName="sectorId"
-          [dataSource]="(sectors$ | async)!"
-          [fields]="sectorFields"
-          [allowFiltering]="true"
-        ></ejs-dropdownlist>
-        <ejs-textbox
-          placeholder="Código"
-          floatLabelType="Auto"
-          formControlName="code"
-        ></ejs-textbox>
-        <ejs-textbox
-          placeholder="Nombre"
-          floatLabelType="Auto"
-          formControlName="name"
-        ></ejs-textbox>
-        <ejs-numerictextbox
-          placeholder="Área (ha)"
-          floatLabelType="Auto"
-          formControlName="areaHa"
-        ></ejs-numerictextbox>
-        <ejs-numerictextbox
-          placeholder="Capacidad"
-          floatLabelType="Auto"
-          formControlName="capacity"
-          format="n0"
-        ></ejs-numerictextbox>
-        <ejs-textbox
-          placeholder="Notas"
-          floatLabelType="Auto"
-          formControlName="notes"
-        ></ejs-textbox>
-        <div class="mt-3 d-flex gap-2">
-          <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
-          <button
-            ejs-button
-            cssClass="e-outline"
-            type="button"
-            (click)="resetForm()"
-          >
-            Limpiar
-          </button>
-        </div>
-      </form>
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.pastureId ? 'editar potrero' : 'nuevo potrero') : 'potrero' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ejs-dropdownlist
+            placeholder="Sector"
+            floatLabelType="Auto"
+            formControlName="sectorId"
+            [dataSource]="(sectors$ | async)!"
+            [fields]="sectorFields"
+            [allowFiltering]="true"
+            [enabled]="formEnabled"
+          ></ejs-dropdownlist>
+          <ejs-textbox placeholder="Código" floatLabelType="Auto" formControlName="code" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-numerictextbox placeholder="Área (ha)" floatLabelType="Auto" formControlName="areaHa" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox placeholder="Capacidad" floatLabelType="Auto" formControlName="capacity" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>

@@ -1,0 +1,75 @@
+:host {
+  display: block;
+}
+
+.dairy-edit-panel {
+  padding: 0.75rem 1rem;
+}
+
+.dairy-edit-panel__title {
+  margin: 0 0 0.75rem;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.dairy-edit-panel form ejs-textbox,
+.dairy-edit-panel form ejs-dropdownlist,
+.dairy-edit-panel form ejs-numerictextbox,
+.dairy-edit-panel form ejs-datepicker,
+.dairy-edit-panel form ejs-checkbox {
+  display: block;
+  margin-bottom: 0.75rem;
+}
+
+.dairy-edit-panel__actions {
+  margin-top: 1rem;
+  display: flex;
+  gap: 0.5rem;
+}
+
+.wrapper-grid.disablegrid {
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+/* Encabezados de grid: Primary + letras blancas */
+:host ::ng-deep .e-grid .e-gridheader,
+:host ::ng-deep .e-grid .e-gridheader .e-headercontent,
+:host ::ng-deep .e-grid .e-gridheader .e-table {
+  background-color: rgb(var(--llion-primary)) !important;
+  background: rgb(var(--llion-primary)) !important;
+}
+
+:host ::ng-deep .e-grid .e-gridheader .e-headercell,
+:host ::ng-deep .e-grid .e-gridheader .e-headercelldiv,
+:host ::ng-deep .e-grid .e-gridheader .e-headertext,
+:host ::ng-deep .e-grid .e-gridheader .e-sortfilterdiv,
+:host ::ng-deep .e-grid .e-gridheader .e-icons {
+  background-color: rgb(var(--llion-primary)) !important;
+  background: rgb(var(--llion-primary)) !important;
+  color: #fff !important;
+}
+
+:host ::ng-deep .e-grid .e-gridheader .e-headercell:hover,
+:host ::ng-deep .e-grid .e-gridheader .e-headercell.e-mouseover {
+  background-color: rgb(var(--llion-primary)) !important;
+  color: #fff !important;
+}
+
+/* Icono borrar siempre visible (también con fila seleccionada) */
+:host ::ng-deep .e-grid .e-rowcell.e-unboundcell .e-btn,
+:host ::ng-deep .e-grid .e-row.e-selectionbackground .e-unboundcell .e-btn,
+:host ::ng-deep .e-grid td.e-selectionbackground .e-unboundcellbtn,
+:host ::ng-deep .e-grid .e-rowcell.e-unboundcell .e-btn .e-btn-icon,
+:host ::ng-deep .e-grid .e-row.e-selectionbackground .e-unboundcell .e-icons,
+:host ::ng-deep .e-grid .e-rowcell.e-selectionbackground .e-icons.e-trash,
+:host ::ng-deep .e-grid .e-icons.e-trash {
+  color: rgb(var(--llion-primary)) !important;
+  fill: rgb(var(--llion-primary)) !important;
+}
+
+:host ::ng-deep .e-grid .e-rowcell.e-unboundcell .e-btn {
+  background: transparent !important;
+  box-shadow: none !important;
+}

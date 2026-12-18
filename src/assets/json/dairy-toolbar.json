@@ -1,0 +1,13 @@
+[
+  {
+    "tooltipText": "Add",
+    "prefixIcon": "e-plus",
+    "id": "add"
+  },
+  {
+    "tooltipText": "Edit",
+    "prefixIcon": "e-edit",
+    "id": "edit"
+  },
+  "Search"
+]

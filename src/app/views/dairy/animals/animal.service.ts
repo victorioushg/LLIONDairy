@@ -11,6 +11,7 @@ import { toastType } from '@shared/enums/enums';
 import { IAnimal } from './animal.model';
 import { IBreed } from '../breeds/breed.model';
 import { IPasture } from '../pastures/pasture.model';
+import { ILot } from '../lots/lot.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnimalService {
@@ -26,10 +27,6 @@ export class AnimalService {
     private toastService: ToastService,
     private errorHandlerService: ErrorHandlerService
   ) {}
-
-  private orgId(): number {
-    return this.applicationService.workingOrganization?.organizationId ?? 0;
-  }
 
   list$(): Observable<IAnimal[]> {
     return this.refresh$.pipe(
@@ -50,33 +47,60 @@ export class AnimalService {
   }
 
   breeds$(): Observable<IBreed[]> {
-    const organizationId = this.orgId();
-    if (organizationId <= 0) {
-      return of([]);
-    }
-    return this.http
-      .get<IApiResponse<IBreed[]>>(
-        `${environment.API_URL}Breeds/${organizationId}/0`
-      )
-      .pipe(
-        map((data) => data.result ?? []),
-        catchError(this.errorHandlerService.handleError)
-      );
+    return this.applicationService.workingOrganization$.pipe(
+      switchMap((org) => {
+        const organizationId = org?.organizationId ?? 0;
+        if (organizationId <= 0) {
+          return of([] as IBreed[]);
+        }
+        return this.http
+          .get<IApiResponse<IBreed[]>>(
+            `${environment.API_URL}Breeds/${organizationId}/0`
+          )
+          .pipe(
+            map((data) => data.result ?? []),
+            catchError(this.errorHandlerService.handleError)
+          );
+      })
+    );
   }
 
   pastures$(): Observable<IPasture[]> {
-    const organizationId = this.orgId();
-    if (organizationId <= 0) {
-      return of([]);
-    }
-    return this.http
-      .get<IApiResponse<IPasture[]>>(
-        `${environment.API_URL}Pastures/${organizationId}/0`
-      )
-      .pipe(
-        map((data) => data.result ?? []),
-        catchError(this.errorHandlerService.handleError)
-      );
+    return this.applicationService.workingOrganization$.pipe(
+      switchMap((org) => {
+        const organizationId = org?.organizationId ?? 0;
+        if (organizationId <= 0) {
+          return of([] as IPasture[]);
+        }
+        return this.http
+          .get<IApiResponse<IPasture[]>>(
+            `${environment.API_URL}Pastures/${organizationId}/0`
+          )
+          .pipe(
+            map((data) => data.result ?? []),
+            catchError(this.errorHandlerService.handleError)
+          );
+      })
+    );
+  }
+
+  lots$(): Observable<ILot[]> {
+    return this.applicationService.workingOrganization$.pipe(
+      switchMap((org) => {
+        const organizationId = org?.organizationId ?? 0;
+        if (organizationId <= 0) {
+          return of([] as ILot[]);
+        }
+        return this.http
+          .get<IApiResponse<ILot[]>>(
+            `${environment.API_URL}Lots/${organizationId}/0`
+          )
+          .pipe(
+            map((data) => data.result ?? []),
+            catchError(this.errorHandlerService.handleError)
+          );
+      })
+    );
   }
 
   refresh(): void {

@@ -1,0 +1,46 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-7">
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="services$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="serviceDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+            <e-column field="femaleCode" headerText="hembra" width="110"></e-column>
+            <e-column field="maleCode" headerText="macho" width="110"></e-column>
+            <e-column field="technician" headerText="técnico" width="120"></e-column>
+            <e-column field="serviceId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.serviceId ? 'editar servicio' : 'nuevo servicio') : 'servicio' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="serviceDate" [enabled]="formEnabled"></ejs-datepicker>
+          <ejs-dropdownlist placeholder="Hembra" floatLabelType="Auto" formControlName="femaleAnimalId" [dataSource]="(females$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Macho (opcional)" floatLabelType="Auto" formControlName="maleAnimalId" [dataSource]="(males$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Tipo" floatLabelType="Auto" formControlName="serviceType" [dataSource]="typeOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-textbox placeholder="Técnico" floatLabelType="Auto" formControlName="technician" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

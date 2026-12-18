@@ -43,7 +43,7 @@ export class ViewsComponent implements OnInit {
   @ViewChild('treeviewInstance')
   public tree!: TreeViewComponent;
 
-  pathTitle: string = 'llion';
+  pathTitle: string = 'llion dairy';
   title: string = '';
   width: string = '290px';
   systemDate: Date = new Date();
@@ -313,25 +313,32 @@ export class ViewsComponent implements OnInit {
       case '02-03':
         this.router.navigate(['/dairy/lots']);
         break;
-      case '03-01':
+      case '02-04':
         this.router.navigate(['/dairy/breeds']);
         break;
-      case '03-02':
+      case '02-05':
         this.router.navigate(['/dairy/animals']);
         break;
-      case '04-01':
-      case '04-02':
-      case '04-03':
       case '05-01':
+        this.router.navigate(['/dairy/vaccines']);
+        break;
       case '05-02':
+        this.router.navigate(['/dairy/vaccinations']);
+        break;
       case '06-01':
+        this.router.navigate(['/dairy/weights']);
+        break;
       case '06-02':
+        this.router.navigate(['/dairy/milk']);
+        break;
       case '07-01':
+        this.router.navigate(['/dairy/relocations']);
+        break;
       case '07-02':
+        this.router.navigate(['/dairy/sales']);
+        break;
       case '07-03':
-        this.router.navigate(['/dairy/coming-soon'], {
-          queryParams: { module: nodeId },
-        });
+        this.router.navigate(['/dairy/deaths']);
         break;
       default:
         break;

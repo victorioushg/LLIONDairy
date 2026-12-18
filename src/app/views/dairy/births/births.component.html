@@ -1,0 +1,47 @@
+<div class="container">
+  <div class="row">
+    <div class="col-lg-7">
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="births$ | async"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="birthDate" headerText="fecha" width="110" type="date" format="dd/MM/yyyy"></e-column>
+            <e-column field="motherCode" headerText="madre" width="110"></e-column>
+            <e-column field="calfCode" headerText="cría" width="110"></e-column>
+            <e-column field="calvesCount" headerText="crías" width="70"></e-column>
+            <e-column field="birthId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.birthId ? 'editar parto' : 'nuevo parto') : 'parto' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()">
+          <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="birthDate" [enabled]="formEnabled"></ejs-datepicker>
+          <ejs-dropdownlist placeholder="Madre" floatLabelType="Auto" formControlName="motherId" [dataSource]="(females$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Padre (opcional)" floatLabelType="Auto" formControlName="fatherId" [dataSource]="(males$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Cría registrada (opcional)" floatLabelType="Auto" formControlName="calfAnimalId" [dataSource]="(calves$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-numerictextbox placeholder="N° crías" floatLabelType="Auto" formControlName="calvesCount" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-textbox placeholder="Facilidad" floatLabelType="Auto" formControlName="ease" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
