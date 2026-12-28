@@ -10,6 +10,7 @@ import { catchError, map, tap } from 'rxjs/operators';
 import { jwtDecode }  from 'jwt-decode';
 
 import { User } from '@shared/models/User';
+import { environment } from '@environments/environment';
 import { ErrorHandlerService } from './errorHandlerService';
 
 @Injectable({
@@ -69,7 +70,7 @@ export class AuthenticationService {
     this.currentUserRef = credentials;
 
     return this.http
-      .post('https://localhost:44382/api/Auth/login', credentials) // TODO : Global Variables
+      .post(`${environment.API_URL}Auth/login`, credentials)
       .pipe(
         tap((response) => {
           this.currentUserRef = {

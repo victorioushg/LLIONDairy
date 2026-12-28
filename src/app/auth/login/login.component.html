@@ -22,6 +22,18 @@
       >
       </ejs-textbox>
 
+      @if (requiresPassword) {
+        <ejs-textbox
+          placeholder="Contraseña"
+          floatLabelType="Auto"
+          formControlName="password"
+          type="password"
+          autocomplete="current-password"
+          required
+        >
+        </ejs-textbox>
+      }
+
       <ejs-textbox
         placeholder="Organization Id"
         showClearButton="true"
@@ -40,9 +52,11 @@
       >
         Entrar
       </button>
-      <p class="login-hint">
-        Desarrollo: obtiene JWT desde <code>/api/DevToken</code> de LLIONDairyAPI.
-      </p>
+      @if (!requiresPassword) {
+        <p class="login-hint">
+          Desarrollo: obtiene JWT desde <code>/api/DevToken</code> de LLIONDairyAPI.
+        </p>
+      }
     </form>
   </div>
 </div>

@@ -24,6 +24,7 @@ export class LoginComponent implements OnInit {
   invalidLogin = false;
   loginError = '';
   loginForm!: FormGroup;
+  readonly requiresPassword = environment.production;
 
   constructor(
     private formBuilder: FormBuilder,
@@ -37,7 +38,8 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     this.loginForm = this.formBuilder.group({
-      username: ['dairy.dev', Validators.required],
+      username: [this.requiresPassword ? '' : 'dairy.dev', Validators.required],
+      password: ['', this.requiresPassword ? Validators.required : null],
       organizationId: [environment.dairyOrganizationId, Validators.required],
     });
   }
@@ -45,7 +47,12 @@ export class LoginComponent implements OnInit {
   onLogin(): void {
     if (this.loginForm.invalid) {
       this.invalidLogin = true;
-      this.toast.showMyToast('Indique usuario y organización.', toastType.error);
+      this.toast.showMyToast(
+        this.requiresPassword
+          ? 'Indique usuario, contraseña y organización.'
+          : 'Indique usuario y organización.',
+        toastType.error
+      );
       return;
     }
 
@@ -54,12 +61,18 @@ export class LoginComponent implements OnInit {
       this.loginForm.get('organizationId')?.value ?? 0
     );
 
-    this.http
-      .post<DevTokenResponse>(
-        `${environment.API_URL}DevToken?userName=${encodeURIComponent(username)}`,
-        {}
-      )
-      .subscribe({
+    const request = this.requiresPassword
+      ? this.http.post<DevTokenResponse>(`${environment.API_URL}Auth/login`, {
+          username,
+          password: String(this.loginForm.get('password')?.value ?? ''),
+          organizationId,
+        })
+      : this.http.post<DevTokenResponse>(
+          `${environment.API_URL}DevToken?userName=${encodeURIComponent(username)}`,
+          {}
+        );
+
+    request.subscribe({
         next: (response) => {
           const token = response.token;
           localStorage.setItem('jwt', token);
@@ -99,6 +112,15 @@ export class LoginComponent implements OnInit {
         },
         error: (err: HttpErrorResponse) => {
           this.invalidLogin = true;
+          if (err.status === 401 || err.status === 429) {
+            this.toast.showMyToast(
+              err.status === 401
+                ? 'Usuario, contraseña u organización incorrectos.'
+                : 'Demasiados intentos. Espere un minuto e intente de nuevo.',
+              toastType.error
+            );
+            return;
+          }
           this.toast.showMyToast(
             `No se pudo conectar a LLIONDairyAPI (${err.status || 'sin respuesta'}). ¿Está corriendo en ${environment.API_URL}?`,
             toastType.error
