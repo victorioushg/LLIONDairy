@@ -52,6 +52,8 @@ export function tokenGetter() {
           'localhost:44301',
           'localhost:5056',
           'localhost:7285',
+          'llion-dairy.com',
+          'www.llion-dairy.com',
         ],
         disallowedRoutes: [],
       },
