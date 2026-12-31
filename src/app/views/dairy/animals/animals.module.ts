@@ -12,6 +12,12 @@ import {
 } from '@syncfusion/ej2-angular-inputs';
 import { TabModule, ToolbarModule } from '@syncfusion/ej2-angular-navigations';
 import { AnimalsComponent } from './animals.component';
+import { VaccinationsComponent } from '../vaccinations/vaccinations.component';
+import { WeightsComponent } from '../weights/weights.component';
+import { MilkComponent } from '../milk/milk.component';
+import { RelocationsComponent } from '../relocations/relocations.component';
+import { SalesComponent } from '../sales/sales.component';
+import { DeathsComponent } from '../deaths/deaths.component';
 
 const routes: Routes = [{ path: '', component: AnimalsComponent }];
 
@@ -31,6 +37,12 @@ const routes: Routes = [{ path: '', component: AnimalsComponent }];
     DatePickerModule,
     ButtonModule,
     CheckBoxModule,
+    VaccinationsComponent,
+    WeightsComponent,
+    MilkComponent,
+    RelocationsComponent,
+    SalesComponent,
+    DeathsComponent,
   ],
 })
 export class AnimalsModule {}

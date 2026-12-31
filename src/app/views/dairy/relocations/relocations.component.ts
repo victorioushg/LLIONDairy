@@ -2,25 +2,42 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
+  Input,
   OnInit,
+  Output,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
+  GridAllModule,
   GridComponent,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
-import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
+import {
+  ClickEventArgs,
+  ToolbarModule,
+} from '@syncfusion/ej2-angular-navigations';
 import { IRelocation } from './relocation.model';
 import { RelocationService } from './relocation.service';
 import { IAnimal } from '../animals/animal.model';
@@ -32,10 +49,29 @@ import { ILot } from '../lots/lot.model';
   templateUrl: './relocations.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    DropDownListModule,
+    DatePickerModule,
+    ButtonModule,
+  ],
 })
 export class RelocationsComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  /** Cuando es > 0 la pantalla muestra y registra solo las reubicaciones de ese animal. */
+  @Input() set animalId(value: number | null | undefined) {
+    this.animalId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() gridHeight: number | null = null;
+  @Output() changed = new EventEmitter<void>();
 
   relocations$!: Observable<IRelocation[]>;
   animals$!: Observable<IAnimal[]>;
@@ -51,6 +87,11 @@ export class RelocationsComponent implements OnInit {
   pastureFields = { text: 'name', value: 'pastureId' };
   lotFields = { text: 'name', value: 'lotId' };
   private animals: IAnimal[] = [];
+  private readonly animalId$ = new BehaviorSubject<number>(0);
+
+  get fixedAnimalId(): number {
+    return this.animalId$.value;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -81,7 +122,14 @@ export class RelocationsComponent implements OnInit {
     this.form.get('animalId')?.valueChanges.subscribe((animalId) => {
       this.applyAnimalOrigin(animalId);
     });
-    this.relocations$ = this.api.list$();
+    this.relocations$ = combineLatest([
+      this.api.list$(),
+      this.animalId$,
+    ]).pipe(
+      map(([rows, animalId]) =>
+        animalId > 0 ? rows.filter((r) => r.animalId === animalId) : rows
+      )
+    );
     this.animals$ = this.api.animals$();
     this.pastures$ = this.api.pastures$();
     this.lots$ = this.api.lots$();
@@ -125,7 +173,7 @@ export class RelocationsComponent implements OnInit {
   commandClick(args: CommandClickEventArgs): void {
     const row = args.rowData as IRelocation;
     if (args.commandColumn?.type === 'Delete' && row?.relocationId) {
-      this.api.delete(row.relocationId).subscribe();
+      this.api.delete(row.relocationId).subscribe(() => this.changed.emit());
       this.resetForm(false);
     }
   }
@@ -151,7 +199,10 @@ export class RelocationsComponent implements OnInit {
       createdBy: 'dairy.dev',
       relocationDate: this.toDateOnly(raw.relocationDate),
     };
-    this.api.save(payload).subscribe(() => this.resetForm(false));
+    this.api.save(payload).subscribe(() => {
+      this.resetForm(false);
+      this.changed.emit();
+    });
   }
 
   cancelEdit(): void {
@@ -189,20 +240,10 @@ export class RelocationsComponent implements OnInit {
   }
 
   private startCreate(): void {
-    this.selected = null;
-    this.form.reset({
-      relocationId: 0,
-      animalId: null,
-      relocationDate: new Date(),
-      fromPastureId: null,
-      toPastureId: null,
-      fromLotId: null,
-      toLotId: null,
-      reason: '',
-      notes: '',
-    });
-    this.grid?.clearSelection();
-    this.setFormEnabled(true);
+    this.resetForm(true);
+    if (this.fixedAnimalId) {
+      this.applyAnimalOrigin(this.fixedAnimalId);
+    }
   }
 
   private startEdit(): void {
@@ -220,7 +261,7 @@ export class RelocationsComponent implements OnInit {
     this.selected = null;
     this.form.reset({
       relocationId: 0,
-      animalId: null,
+      animalId: this.fixedAnimalId || null,
       relocationDate: new Date(),
       fromPastureId: null,
       toPastureId: null,
@@ -237,6 +278,9 @@ export class RelocationsComponent implements OnInit {
     this.formEnabled = enabled;
     if (enabled) {
       this.form.enable({ emitEvent: false });
+      if (this.fixedAnimalId) {
+        this.form.get('animalId')?.disable({ emitEvent: false });
+      }
     } else {
       this.form.disable({ emitEvent: false });
     }

@@ -2,25 +2,43 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
+  GridAllModule,
   GridComponent,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import {
+  NumericTextBoxModule,
+  TextBoxModule,
+} from '@syncfusion/ej2-angular-inputs';
+import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
-import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
+import {
+  ClickEventArgs,
+  ToolbarModule,
+} from '@syncfusion/ej2-angular-navigations';
 import { IWeight } from './weight.model';
 import { WeightService } from './weight.service';
 import { IAnimal } from '../animals/animal.model';
@@ -30,10 +48,29 @@ import { IAnimal } from '../animals/animal.model';
   templateUrl: './weights.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    NumericTextBoxModule,
+    DropDownListModule,
+    DatePickerModule,
+    ButtonModule,
+  ],
 })
 export class WeightsComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  /** Cuando es > 0 la pantalla muestra y registra solo los pesos de ese animal. */
+  @Input() set animalId(value: number | null | undefined) {
+    this.animalId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() gridHeight: number | null = null;
 
   weights$!: Observable<IWeight[]>;
   animals$!: Observable<IAnimal[]>;
@@ -44,6 +81,11 @@ export class WeightsComponent implements OnInit {
   selected: IWeight | null = null;
   formEnabled = false;
   animalFields = { text: 'code', value: 'animalId' };
+  private readonly animalId$ = new BehaviorSubject<number>(0);
+
+  get fixedAnimalId(): number {
+    return this.animalId$.value;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -67,7 +109,11 @@ export class WeightsComponent implements OnInit {
       weightKg: [null, [Validators.required, Validators.min(0.01)]],
       notes: [''],
     });
-    this.weights$ = this.api.list$();
+    this.weights$ = combineLatest([this.api.list$(), this.animalId$]).pipe(
+      map(([rows, animalId]) =>
+        animalId > 0 ? rows.filter((r) => r.animalId === animalId) : rows
+      )
+    );
     this.animals$ = this.api.animals$();
     this.setFormEnabled(false);
     this.resetForm(false);
@@ -154,16 +200,7 @@ export class WeightsComponent implements OnInit {
   }
 
   private startCreate(): void {
-    this.selected = null;
-    this.form.reset({
-      weightId: 0,
-      animalId: null,
-      weightDate: new Date(),
-      weightKg: null,
-      notes: '',
-    });
-    this.grid?.clearSelection();
-    this.setFormEnabled(true);
+    this.resetForm(true);
   }
 
   private startEdit(): void {
@@ -181,7 +218,7 @@ export class WeightsComponent implements OnInit {
     this.selected = null;
     this.form.reset({
       weightId: 0,
-      animalId: null,
+      animalId: this.fixedAnimalId || null,
       weightDate: new Date(),
       weightKg: null,
       notes: '',
@@ -194,6 +231,9 @@ export class WeightsComponent implements OnInit {
     this.formEnabled = enabled;
     if (enabled) {
       this.form.enable({ emitEvent: false });
+      if (this.fixedAnimalId) {
+        this.form.get('animalId')?.disable({ emitEvent: false });
+      }
     } else {
       this.form.disable({ emitEvent: false });
     }

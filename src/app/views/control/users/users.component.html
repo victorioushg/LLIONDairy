@@ -1,0 +1,135 @@
+<div class="container-fluid">
+  <div class="row">
+    <div class="col-lg-7">
+      <div [class.disablegrid]="formEnabled" [class.wrapper-grid]="true">
+        <ejs-grid
+          #grid
+          [dataSource]="users"
+          [toolbar]="toolbar"
+          [height]="screenHeight"
+          (toolbarClick)="onToolbarClick($event)"
+          (rowSelected)="onRowSelected($event)"
+          (recordDoubleClick)="onRecordDoubleClick($event)"
+          (commandClick)="commandClick($event)"
+        >
+          <e-columns>
+            <e-column width="50" [commands]="commands"></e-column>
+            <e-column field="userName" headerText="usuario" width="100"></e-column>
+            <e-column field="fullName" headerText="nombre" width="150"></e-column>
+            <e-column field="roleName" headerText="rol" width="95"></e-column>
+            <e-column field="defaultOrganizationName" headerText="empresa por defecto" width="140"></e-column>
+            <e-column field="defaultFarmName" headerText="finca por defecto" width="130"></e-column>
+            <e-column field="farmCodes" headerText="fincas asignadas" width="160"></e-column>
+            <e-column field="statusName" headerText="estado" width="80"></e-column>
+            <e-column field="lastLoginOn" headerText="último acceso" width="130" type="dateTime" format="dd/MM/yyyy HH:mm"></e-column>
+            <e-column field="userId" [isPrimaryKey]="true" [visible]="false"></e-column>
+          </e-columns>
+        </ejs-grid>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="dairy-edit-panel users-panel">
+        <h5 class="dairy-edit-panel__title">
+          {{ formEnabled ? (selected?.userId ? 'editar usuario' : 'nuevo usuario') : 'usuario' }}
+        </h5>
+        <form [formGroup]="form" (ngSubmit)="save()" autocomplete="off">
+          <div class="row">
+            <div class="col-md-6">
+              <ejs-textbox placeholder="Usuario" floatLabelType="Auto" formControlName="userName" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-6">
+              <ejs-dropdownlist
+                placeholder="Rol"
+                floatLabelType="Auto"
+                formControlName="role"
+                [dataSource]="roles"
+                [fields]="roleFields"
+                [enabled]="formEnabled"
+              ></ejs-dropdownlist>
+            </div>
+            <div class="col-md-12">
+              <ejs-textbox placeholder="Nombre completo" floatLabelType="Auto" formControlName="fullName" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-6">
+              <ejs-dropdownlist
+                placeholder="Empresa por defecto"
+                floatLabelType="Auto"
+                formControlName="organizationId"
+                [dataSource]="organizations"
+                [fields]="organizationFields"
+                [enabled]="formEnabled"
+                (change)="onDefaultOrganizationChange($event)"
+              ></ejs-dropdownlist>
+            </div>
+            <div class="col-md-6">
+              <ejs-dropdownlist
+                placeholder="Finca por defecto"
+                floatLabelType="Auto"
+                formControlName="defaultFarmId"
+                [dataSource]="defaultFarmOptions"
+                [fields]="farmFields"
+                [enabled]="formEnabled"
+                (change)="onDefaultFarmChange($event)"
+              ></ejs-dropdownlist>
+            </div>
+            <div class="col-md-6">
+              <ejs-textbox placeholder="Email" floatLabelType="Auto" formControlName="email" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-6">
+              <ejs-textbox placeholder="Teléfono" floatLabelType="Auto" formControlName="phone" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-6">
+              <ejs-textbox placeholder="Cargo" floatLabelType="Auto" formControlName="jobTitle" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-6 users-panel__password">
+              <ejs-textbox
+                [type]="showPassword ? 'text' : 'password'"
+                floatLabelType="Auto"
+                formControlName="password"
+                [placeholder]="selected?.userId ? 'Nueva contraseña (opcional)' : 'Contraseña'"
+                [enabled]="formEnabled"
+              ></ejs-textbox>
+              <button
+                type="button"
+                class="users-panel__password-toggle"
+                [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                (click)="showPassword = !showPassword"
+              >
+                <fa-icon [icon]="showPassword ? faEyeSlash : faEye"></fa-icon>
+              </button>
+            </div>
+            <div class="col-md-12">
+              <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
+            </div>
+            <div class="col-md-12">
+              <ejs-checkbox label="Activo" formControlName="isActive" [disabled]="!formEnabled"></ejs-checkbox>
+            </div>
+          </div>
+
+          <h6 class="users-panel__farms-title">Fincas asignadas</h6>
+          <p class="users-panel__hint" *ngIf="isAdminRole">
+            El SystemAdmin tiene acceso a todas las empresas y fincas.
+          </p>
+          <div class="users-panel__group" *ngFor="let group of farmGroups">
+            <div class="users-panel__group-title">{{ group.organization.name }}</div>
+            <div class="users-panel__farms">
+              <ejs-checkbox
+                *ngFor="let farm of group.farms"
+                [label]="farm.code + ' · ' + farm.name + (isDefaultFarm(farm.farmId) ? ' (por defecto)' : '')"
+                [checked]="isFarmAssigned(farm.farmId) || isDefaultFarm(farm.farmId)"
+                [disabled]="!formEnabled || isAdminRole || isDefaultFarm(farm.farmId)"
+                (change)="onFarmToggle(farm.farmId, $event)"
+              ></ejs-checkbox>
+            </div>
+          </div>
+
+          <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+            <button ejs-button cssClass="e-outline" type="button" (click)="cancelEdit()">Cancelar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

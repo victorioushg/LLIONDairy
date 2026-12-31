@@ -1,0 +1,186 @@
+<div class="company">
+  <div class="company__context">
+    <span class="company__context-label">Empresa</span>
+    <ejs-dropdownlist
+      [dataSource]="organizations"
+      [fields]="organizationFields"
+      [value]="selectedOrganizationId"
+      [allowFiltering]="organizations.length > 8"
+      placeholder="Seleccione empresa"
+      width="230px"
+      (change)="onOrganizationChange($event)"
+    ></ejs-dropdownlist>
+    <span class="company__context-label">Finca</span>
+    <ejs-dropdownlist
+      [dataSource]="farmOptions"
+      [fields]="farmFields"
+      [value]="selectedFarmId"
+      placeholder="Seleccione finca"
+      width="230px"
+      (change)="onFarmChange($event)"
+    ></ejs-dropdownlist>
+  </div>
+
+  <ejs-tab id="companyTabs" loadOn="Init" cssClass="company-tabs">
+    <e-tabitems>
+      <e-tabitem [header]="headerText[0]">
+        <ng-template #content>
+          <div class="row">
+            <div class="col-lg-5">
+              <div [class.disablegrid]="companyEditing" [class.wrapper-grid]="true">
+                <ejs-grid
+                  #companyGrid
+                  [dataSource]="organizations"
+                  [toolbar]="companyToolbar"
+                  [height]="gridHeight"
+                  (toolbarClick)="onCompanyToolbarClick($event)"
+                  (rowSelected)="onCompanySelected($event)"
+                  (recordDoubleClick)="onCompanyDoubleClick($event)"
+                  (commandClick)="onCompanyCommand($event)"
+                >
+                  <e-columns>
+                    <e-column width="50" [commands]="commands"></e-column>
+                    <e-column field="code" headerText="código" width="90"></e-column>
+                    <e-column field="name" headerText="nombre" width="170"></e-column>
+                    <e-column field="taxId" headerText="RNC" width="110"></e-column>
+                    <e-column field="city" headerText="ciudad" width="110"></e-column>
+                    <e-column field="organizationId" [isPrimaryKey]="true" [visible]="false"></e-column>
+                  </e-columns>
+                </ejs-grid>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="dairy-edit-panel">
+                <h5 class="dairy-edit-panel__title">
+                  {{ companyEditing ? (selectedCompany?.organizationId ? 'editar empresa' : 'nueva empresa') : 'ficha de la empresa' }}
+                </h5>
+                <form [formGroup]="companyForm" (ngSubmit)="saveCompany()">
+                  <div class="row">
+                    <div class="col-md-3">
+                      <ejs-textbox placeholder="Código (automático)" floatLabelType="Auto" [value]="companyForm.get('code')?.value" [readonly]="true" [enabled]="false"></ejs-textbox>
+                    </div>
+                    <div class="col-md-5">
+                      <ejs-textbox placeholder="Nombre comercial" floatLabelType="Auto" formControlName="name" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="RNC / Id fiscal" floatLabelType="Auto" formControlName="taxId" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-8">
+                      <ejs-textbox placeholder="Razón social" floatLabelType="Auto" formControlName="legalName" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Representante legal" floatLabelType="Auto" formControlName="legalRepresentative" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-12">
+                      <ejs-textbox placeholder="Dirección" floatLabelType="Auto" formControlName="address" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Ciudad" floatLabelType="Auto" formControlName="city" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Provincia" floatLabelType="Auto" formControlName="province" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="País" floatLabelType="Auto" formControlName="country" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Teléfono" floatLabelType="Auto" formControlName="phone" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Email" floatLabelType="Auto" formControlName="email" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-4">
+                      <ejs-textbox placeholder="Sitio web" floatLabelType="Auto" formControlName="website" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                    <div class="col-md-12">
+                      <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="companyEditing"></ejs-textbox>
+                    </div>
+                  </div>
+                  <div class="dairy-edit-panel__actions" *ngIf="companyEditing">
+                    <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+                    <button ejs-button cssClass="e-outline" type="button" (click)="cancelCompany()">Cancelar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </e-tabitem>
+
+      <e-tabitem [header]="headerText[1]">
+        <ng-template #content>
+          <div class="row">
+            <div class="col-lg-7">
+              <div [class.disablegrid]="farmEditing" [class.wrapper-grid]="true">
+                <ejs-grid
+                  #farmGrid
+                  [dataSource]="farms"
+                  [toolbar]="farmToolbar"
+                  [height]="gridHeight"
+                  (toolbarClick)="onFarmToolbarClick($event)"
+                  (rowSelected)="onFarmSelected($event)"
+                  (recordDoubleClick)="onFarmDoubleClick($event)"
+                  (commandClick)="onFarmCommand($event)"
+                >
+                  <e-columns>
+                    <e-column width="50" [commands]="commands"></e-column>
+                    <e-column field="code" headerText="código" width="90"></e-column>
+                    <e-column field="name" headerText="nombre" width="160"></e-column>
+                    <e-column field="location" headerText="ubicación" width="150"></e-column>
+                    <e-column field="areaHa" headerText="área (ha)" width="90" textAlign="Right" format="n2"></e-column>
+                    <e-column field="manager" headerText="encargado" width="130"></e-column>
+                    <e-column field="farmId" [isPrimaryKey]="true" [visible]="false"></e-column>
+                  </e-columns>
+                </ejs-grid>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="dairy-edit-panel">
+                <h5 class="dairy-edit-panel__title">
+                  {{ farmEditing ? (selectedFarm?.farmId ? 'editar finca' : 'nueva finca') : 'finca' }}
+                  <span class="company__panel-org" *ngIf="selectedOrganizationName">· {{ selectedOrganizationName }}</span>
+                </h5>
+                <form [formGroup]="farmForm" (ngSubmit)="saveFarm()">
+                  <ejs-textbox placeholder="Código (automático)" floatLabelType="Auto" [value]="farmForm.get('code')?.value" [readonly]="true" [enabled]="false"></ejs-textbox>
+                  <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-textbox placeholder="Ubicación" floatLabelType="Auto" formControlName="location" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-textbox placeholder="Provincia" floatLabelType="Auto" formControlName="province" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-numerictextbox [showSpinButton]="false" placeholder="Área (ha)" floatLabelType="Auto" formControlName="areaHa" [enabled]="farmEditing"></ejs-numerictextbox>
+                  <ejs-textbox placeholder="Encargado" floatLabelType="Auto" formControlName="manager" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-textbox placeholder="Teléfono" floatLabelType="Auto" formControlName="phone" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-textbox placeholder="Email" floatLabelType="Auto" formControlName="email" [enabled]="farmEditing"></ejs-textbox>
+                  <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="farmEditing"></ejs-textbox>
+                  <div class="dairy-edit-panel__actions" *ngIf="farmEditing">
+                    <button ejs-button cssClass="e-primary" type="submit">Guardar</button>
+                    <button ejs-button cssClass="e-outline" type="button" (click)="cancelFarm()">Cancelar</button>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </ng-template>
+      </e-tabitem>
+
+      <e-tabitem [header]="headerText[2]">
+        <ng-template #content>
+          <llion-dairy-sectors [organizationId]="selectedOrganizationId" [farmId]="selectedFarmId" [gridHeight]="gridHeight"></llion-dairy-sectors>
+        </ng-template>
+      </e-tabitem>
+      <e-tabitem [header]="headerText[3]">
+        <ng-template #content>
+          <llion-dairy-pastures [organizationId]="selectedOrganizationId" [farmId]="selectedFarmId" [gridHeight]="gridHeight"></llion-dairy-pastures>
+        </ng-template>
+      </e-tabitem>
+      <e-tabitem [header]="headerText[4]">
+        <ng-template #content>
+          <llion-dairy-lots [organizationId]="selectedOrganizationId" [farmId]="selectedFarmId" [gridHeight]="gridHeight"></llion-dairy-lots>
+        </ng-template>
+      </e-tabitem>
+      <e-tabitem [header]="headerText[5]">
+        <ng-template #content>
+          <llion-dairy-breeds [organizationId]="selectedOrganizationId" [farmId]="selectedFarmId" [gridHeight]="gridHeight"></llion-dairy-breeds>
+        </ng-template>
+      </e-tabitem>
+    </e-tabitems>
+  </ejs-tab>
+</div>

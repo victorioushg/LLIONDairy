@@ -17,26 +17,6 @@
     "image": "../../assets/images/icons8/24/icons8-document-24.png",
     "nodeChild": [
       {
-        "nodeId": "02-01",
-        "nodeText": "sectores",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
-        "nodeId": "02-02",
-        "nodeText": "potreros",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
-        "nodeId": "02-03",
-        "nodeText": "lotes",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
-        "nodeId": "02-04",
-        "nodeText": "razas",
-        "image": "../../assets/images/transparent-icon.png"
-      },
-      {
         "nodeId": "02-05",
         "nodeText": "animales",
         "image": "../../assets/images/transparent-icon.png"
@@ -95,6 +75,24 @@
       {
         "nodeId": "07-03",
         "nodeText": "muertes",
+        "image": "../../assets/images/transparent-icon.png"
+      }
+    ]
+  },
+  {
+    "nodeId": "08",
+    "nodeText": "control de gestión",
+    "image": "../../assets/images/icons8/24/icons8-admin-settings-male-24.png",
+    "adminOnly": true,
+    "nodeChild": [
+      {
+        "nodeId": "08-01",
+        "nodeText": "empresas",
+        "image": "../../assets/images/transparent-icon.png"
+      },
+      {
+        "nodeId": "08-02",
+        "nodeText": "usuarios",
         "image": "../../assets/images/transparent-icon.png"
       }
     ]

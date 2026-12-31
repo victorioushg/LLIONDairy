@@ -82,7 +82,7 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
   palpToolbar = withToolbarTitle(DairyToolbar as object[], 'Palpaciones');
   birthToolbar = withToolbarTitle(DairyToolbar as object[], 'Partos');
   screenHeight = Math.max(280, contentGridHeight() - 80);
-  docGridHeight = 220;
+  docGridHeight = 280;
   svcGridHeight = 280;
 
   headerText = [
@@ -90,7 +90,16 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
     { text: 'Servicio' },
     { text: 'Palpaciones' },
     { text: 'Partos' },
+    { text: 'Vacunaciones' },
+    { text: 'Pesos' },
+    { text: 'Leche' },
+    { text: 'Reubicaciones' },
+    { text: 'Ventas' },
+    { text: 'Muertes' },
+    { text: 'Documentos' },
   ];
+  readonly documentsTabIndex = 10;
+  movementGridHeight = 320;
 
   selected: IAnimal | null = null;
   selectedDoc: IAnimalDocument | null = null;
@@ -264,7 +273,7 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
 
     this.form = this.fb.group({
       animalId: [0],
-      code: ['', Validators.required],
+      code: [''],
       name: [''],
       electronicId: [''],
       sex: [1, Validators.required],
@@ -418,8 +427,16 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
     } else if (args.selectedIndex === 3) {
       this.birthApi.refresh();
       this.resetBirthForm(false);
+    } else if (args.selectedIndex === this.documentsTabIndex) {
+      this.documentService.refresh();
+      this.resetDocForm(false);
     }
     this.cdr.markForCheck();
+  }
+
+  /** Reubicaciones, ventas y muertes cambian potrero o estado del animal. */
+  onMovementChanged(): void {
+    this.animalService.refresh();
   }
 
   onToolbarClick(args: ClickEventArgs): void {
@@ -1340,7 +1357,6 @@ export class AnimalsComponent implements OnInit, AfterViewInit {
 
   private missingRequiredLabels(): string[] {
     const labels: Array<{ name: string; label: string }> = [
-      { name: 'code', label: 'código' },
       { name: 'pastureId', label: 'potrero' },
       { name: 'sex', label: 'sexo' },
       { name: 'entryType', label: 'ingreso' },

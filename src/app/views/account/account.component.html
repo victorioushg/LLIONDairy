@@ -1,0 +1,104 @@
+<div class="container-fluid account">
+  <div class="row">
+    <div class="col-lg-6">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">mi cuenta</h5>
+        <p class="account__meta" *ngIf="profile">
+          <strong>{{ profile.userName }}</strong>
+          · {{ roleName }}
+          <span *ngIf="profile.defaultOrganizationName">
+            · {{ profile.defaultOrganizationName }}
+            <span *ngIf="profile.defaultFarmName"> / {{ profile.defaultFarmName }}</span>
+          </span>
+        </p>
+        <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" autocomplete="off">
+          <ejs-textbox
+            placeholder="Nombre completo"
+            floatLabelType="Auto"
+            formControlName="fullName"
+          ></ejs-textbox>
+          <ejs-textbox
+            placeholder="Email"
+            floatLabelType="Auto"
+            formControlName="email"
+          ></ejs-textbox>
+          <ejs-textbox
+            placeholder="Teléfono"
+            floatLabelType="Auto"
+            formControlName="phone"
+          ></ejs-textbox>
+          <ejs-textbox
+            placeholder="Cargo"
+            floatLabelType="Auto"
+            formControlName="jobTitle"
+          ></ejs-textbox>
+          <div class="dairy-edit-panel__actions">
+            <button ejs-button cssClass="e-primary" type="submit">Guardar datos</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="dairy-edit-panel">
+        <h5 class="dairy-edit-panel__title">cambiar contraseña</h5>
+        <p class="account__hint">La nueva contraseña debe tener al menos 8 caracteres.</p>
+        <form [formGroup]="passwordForm" (ngSubmit)="changePassword()" autocomplete="off">
+          <div class="account__password">
+            <ejs-textbox
+              placeholder="Contraseña actual"
+              floatLabelType="Auto"
+              formControlName="currentPassword"
+              [type]="showCurrent ? 'text' : 'password'"
+            ></ejs-textbox>
+            <button
+              type="button"
+              class="account__password-toggle"
+              [attr.aria-label]="showCurrent ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [title]="showCurrent ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="showCurrent = !showCurrent"
+            >
+              <fa-icon [icon]="showCurrent ? faEyeSlash : faEye"></fa-icon>
+            </button>
+          </div>
+          <div class="account__password">
+            <ejs-textbox
+              placeholder="Nueva contraseña"
+              floatLabelType="Auto"
+              formControlName="newPassword"
+              [type]="showNew ? 'text' : 'password'"
+            ></ejs-textbox>
+            <button
+              type="button"
+              class="account__password-toggle"
+              [attr.aria-label]="showNew ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [title]="showNew ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="showNew = !showNew"
+            >
+              <fa-icon [icon]="showNew ? faEyeSlash : faEye"></fa-icon>
+            </button>
+          </div>
+          <div class="account__password">
+            <ejs-textbox
+              placeholder="Confirmar nueva contraseña"
+              floatLabelType="Auto"
+              formControlName="confirmPassword"
+              [type]="showConfirm ? 'text' : 'password'"
+            ></ejs-textbox>
+            <button
+              type="button"
+              class="account__password-toggle"
+              [attr.aria-label]="showConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [title]="showConfirm ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              (click)="showConfirm = !showConfirm"
+            >
+              <fa-icon [icon]="showConfirm ? faEyeSlash : faEye"></fa-icon>
+            </button>
+          </div>
+          <div class="dairy-edit-panel__actions">
+            <button ejs-button cssClass="e-primary" type="submit">Cambiar contraseña</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

@@ -6,7 +6,7 @@
           #grid
           [dataSource]="weights$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -30,8 +30,8 @@
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
           <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="weightDate" [enabled]="formEnabled"></ejs-datepicker>
-          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
-          <ejs-numerictextbox placeholder="Peso kg *" floatLabelType="Auto" formControlName="weightKg" [decimals]="2" format="n2" [min]="0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled && !fixedAnimalId"></ejs-dropdownlist>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="Peso kg *" floatLabelType="Auto" formControlName="weightKg" [decimals]="2" format="n2" [min]="0" [enabled]="formEnabled"></ejs-numerictextbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="formEnabled"></ejs-textbox>
           <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
             <button ejs-button cssClass="e-primary" type="submit">Guardar</button>

@@ -34,7 +34,11 @@ export class AuthGuard implements CanActivate {
       const user = JSON.parse(raw);
       const sessionId = Number(user?.sessionId ?? 0);
       const organizationId = Number(user?.workingOrganizationId ?? 0);
-      return sessionId > 0 && organizationId > 0;
+      const farmId = Number(user?.workingFarmId ?? 0);
+      const hasMultiCompanyContext =
+        Array.isArray(user?.organizations) &&
+        Number(user?.farms?.[0]?.organizationId ?? 0) > 0;
+      return sessionId > 0 && organizationId > 0 && farmId > 0 && hasMultiCompanyContext;
     } catch {
       return false;
     }

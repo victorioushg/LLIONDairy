@@ -2,22 +2,36 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
   GridComponent,
+  GridAllModule,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import {
+  NumericTextBoxModule,
+  TextBoxModule,
+} from '@syncfusion/ej2-angular-inputs';
+import { ToolbarModule } from '@syncfusion/ej2-angular-navigations';
+import { BehaviorSubject, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
-import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
 import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
@@ -30,10 +44,34 @@ import { ISector } from '../sectors/sector.model';
   templateUrl: './pastures.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    NumericTextBoxModule,
+    DropDownListModule,
+    ButtonModule,
+  ],
 })
 export class PasturesComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  @Input() set organizationId(value: number | null | undefined) {
+    this.organizationId$.next(Number(value) || 0);
+  }
+  @Input() set farmId(value: number | null | undefined) {
+    this.farmId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() gridHeight: number | null = null;
+
+  private readonly organizationId$ = new BehaviorSubject<number>(0);
+  private readonly farmId$ = new BehaviorSubject<number>(0);
 
   pastures$!: Observable<IPasture[]>;
   sectors$!: Observable<ISector[]>;
@@ -48,7 +86,6 @@ export class PasturesComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private pastureService: PastureService,
-    private applicationService: ApplicationService,
     private toastService: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -63,15 +100,15 @@ export class PasturesComponent implements OnInit {
     this.form = this.fb.group({
       pastureId: [0],
       sectorId: [null, Validators.required],
-      code: ['', Validators.required],
+      code: [''],
       name: ['', Validators.required],
       areaHa: [null],
       capacity: [null],
       isFictitious: [false],
       notes: [''],
     });
-    this.pastures$ = this.pastureService.list$();
-    this.sectors$ = this.pastureService.sectors$();
+    this.pastures$ = this.pastureService.list$(this.organizationId$, this.farmId$);
+    this.sectors$ = this.pastureService.sectors$(this.organizationId$, this.farmId$);
     this.setFormEnabled(false);
     this.resetForm(false);
   }
@@ -122,11 +159,16 @@ export class PasturesComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const organizationId =
-      this.applicationService.workingOrganization?.organizationId ?? 0;
+    const farmId = this.farmId$.value;
+    if (farmId <= 0) {
+      this.toastService.showMyToast('Seleccione una finca.', toastType.error);
+      return;
+    }
+    const organizationId = this.organizationId$.value;
     const payload: IPasture = {
       ...this.form.getRawValue(),
       organizationId,
+      farmId,
     };
     this.pastureService.save(payload).subscribe(() => this.resetForm(false));
   }
@@ -141,6 +183,10 @@ export class PasturesComponent implements OnInit {
   }
 
   private startCreate(): void {
+    if (this.farmId$.value <= 0) {
+      this.toastService.showMyToast('Seleccione una finca.', toastType.error);
+      return;
+    }
     this.selected = null;
     this.form.reset({
       pastureId: 0,

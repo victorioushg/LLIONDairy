@@ -565,16 +565,16 @@ h6 {
 .e-grid td.e-selectionbackground,
 .e-grid td.e-active,
 .e-grid .e-row[aria-selected='true'] .e-rowcell {
-    background-color: $llion-color-primary !important;
-    color: $llion-color-white !important;
-    -webkit-text-fill-color: $llion-color-white;
+    background-color: #e0e0e0 !important;
+    color: $llion-color-font !important;
+    -webkit-text-fill-color: $llion-color-font;
 }
 
 .e-grid td.e-selectionbackground *,
 .e-grid td.e-active *,
 .e-grid .e-row[aria-selected='true'] .e-rowcell * {
-    color: $llion-color-white !important;
-    -webkit-text-fill-color: $llion-color-white;
+    color: $llion-color-font !important;
+    -webkit-text-fill-color: $llion-color-font;
 }
 
 .e-grid .e-row.e-altrow {

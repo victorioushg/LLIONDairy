@@ -16,6 +16,8 @@ import {
   MenuModule,
 } from '@syncfusion/ej2-angular-navigations';
 
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+
 // Fonts
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 
@@ -30,6 +32,7 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
     // RouterModule.forRoot(ROUTES),
     FontAwesomeModule,
     MenuModule,
+    DropDownListModule,
   ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })

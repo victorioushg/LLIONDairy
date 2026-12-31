@@ -82,6 +82,32 @@
   cursor: default;
 }
 
+#header-section .farm-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: default;
+  line-height: normal;
+}
+
+#header-section .farm-switch__label {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+#header-section .farm-switch ejs-dropdownlist {
+  display: inline-block;
+}
+
+#header-section .farm-switch .e-input-group {
+  margin: 0;
+  width: 200px;
+}
+
+#header-section .farm-switch__label + ejs-dropdownlist + .farm-switch__label {
+  margin-left: 8px;
+}
+
 #header-section .theme-swatch {
   width: 18px;
   height: 18px;

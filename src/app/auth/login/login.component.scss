@@ -21,6 +21,26 @@
   padding: 20px;
 }
 
+.password-field {
+  position: relative;
+
+  ::ng-deep .e-input-group input.e-input {
+    padding-right: 32px;
+  }
+}
+
+.password-toggle {
+  position: absolute;
+  right: 4px;
+  bottom: 6px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: $llion-color-secundary;
+  cursor: pointer;
+  line-height: 1;
+}
+
 .login-button {
   margin-top: 20px;
   margin-bottom: 20px;
@@ -75,6 +95,19 @@
     font-weight: bold;
   }
 }
+.login-link {
+  display: block;
+  width: 100%;
+  margin: -8px 0 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: $llion-color-secundary;
+  cursor: pointer;
+  text-align: center;
+  font-size: 0.85rem;
+}
+
 .login-hint {
   margin: 1rem 40px 0;
   font-size: 0.8rem;

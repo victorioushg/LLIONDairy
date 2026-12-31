@@ -2,22 +2,32 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
   GridComponent,
+  GridAllModule,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { ToolbarModule } from '@syncfusion/ej2-angular-navigations';
+import { BehaviorSubject, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
-import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
 import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
@@ -29,10 +39,32 @@ import { LotService } from './lot.service';
   templateUrl: './lots.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    ButtonModule,
+  ],
 })
 export class LotsComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  @Input() set organizationId(value: number | null | undefined) {
+    this.organizationId$.next(Number(value) || 0);
+  }
+  @Input() set farmId(value: number | null | undefined) {
+    this.farmId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() gridHeight: number | null = null;
+
+  private readonly organizationId$ = new BehaviorSubject<number>(0);
+  private readonly farmId$ = new BehaviorSubject<number>(0);
   lots$!: Observable<ILot[]>;
   form!: FormGroup;
   commands!: CommandModel[];
@@ -44,7 +76,6 @@ export class LotsComponent implements OnInit {
   constructor(
     private fb: FormBuilder,
     private lotService: LotService,
-    private applicationService: ApplicationService,
     private toastService: ToastService,
     private cdr: ChangeDetectorRef
   ) {}
@@ -58,12 +89,12 @@ export class LotsComponent implements OnInit {
     ];
     this.form = this.fb.group({
       lotId: [0],
-      code: ['', Validators.required],
+      code: [''],
       name: ['', Validators.required],
       purpose: [''],
       notes: [''],
     });
-    this.lots$ = this.lotService.list$();
+    this.lots$ = this.lotService.list$(this.organizationId$, this.farmId$);
     this.setFormEnabled(false);
     this.resetForm(false);
   }
@@ -114,12 +145,17 @@ export class LotsComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    const organizationId =
-      this.applicationService.workingOrganization?.organizationId ?? 0;
+    const farmId = this.farmId$.value;
+    if (farmId <= 0) {
+      this.toastService.showMyToast('Seleccione una finca.', toastType.error);
+      return;
+    }
+    const organizationId = this.organizationId$.value;
     this.lotService
       .save({
         ...this.form.getRawValue(),
         organizationId,
+        farmId,
         createdBy: 'dairy.dev',
       })
       .subscribe(() => this.resetForm(false));
@@ -135,6 +171,10 @@ export class LotsComponent implements OnInit {
   }
 
   private startCreate(): void {
+    if (this.farmId$.value <= 0) {
+      this.toastService.showMyToast('Seleccione una finca.', toastType.error);
+      return;
+    }
     this.selected = null;
     this.form.reset({ lotId: 0, code: '', name: '', purpose: '', notes: '' });
     this.grid?.clearSelection();

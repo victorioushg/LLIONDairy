@@ -6,7 +6,7 @@
           #grid
           [dataSource]="pastures$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -38,10 +38,10 @@
             [allowFiltering]="true"
             [enabled]="formEnabled"
           ></ejs-dropdownlist>
-          <ejs-textbox placeholder="Código" floatLabelType="Auto" formControlName="code" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Código (automático)" floatLabelType="Auto" [value]="form.get('code')?.value" [readonly]="true" [enabled]="false"></ejs-textbox>
           <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name" [enabled]="formEnabled"></ejs-textbox>
-          <ejs-numerictextbox placeholder="Área (ha)" floatLabelType="Auto" formControlName="areaHa" [enabled]="formEnabled"></ejs-numerictextbox>
-          <ejs-numerictextbox placeholder="Capacidad" floatLabelType="Auto" formControlName="capacity" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="Área (ha)" floatLabelType="Auto" formControlName="areaHa" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="Capacidad" floatLabelType="Auto" formControlName="capacity" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
           <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
             <button ejs-button cssClass="e-primary" type="submit">Guardar</button>

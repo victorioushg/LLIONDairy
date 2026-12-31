@@ -6,7 +6,7 @@
           #grid
           [dataSource]="lots$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -28,7 +28,7 @@
           {{ formEnabled ? (selected?.lotId ? 'editar lote' : 'nuevo lote') : 'lote' }}
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
-          <ejs-textbox placeholder="Código" floatLabelType="Auto" formControlName="code" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Código (automático)" floatLabelType="Auto" [value]="form.get('code')?.value" [readonly]="true" [enabled]="false"></ejs-textbox>
           <ejs-textbox placeholder="Nombre" floatLabelType="Auto" formControlName="name" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Uso / propósito" floatLabelType="Auto" formControlName="purpose" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>

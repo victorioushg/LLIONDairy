@@ -6,7 +6,7 @@
           #grid
           [dataSource]="sectors$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -39,10 +39,11 @@
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
           <ejs-textbox
-            placeholder="Código"
+            placeholder="Código (automático)"
             floatLabelType="Auto"
-            formControlName="code"
-            [enabled]="formEnabled"
+            [value]="form.get('code')?.value"
+            [readonly]="true"
+            [enabled]="false"
           ></ejs-textbox>
           <ejs-textbox
             placeholder="Nombre"

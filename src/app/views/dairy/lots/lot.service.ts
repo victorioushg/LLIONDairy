@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { environment } from '@environments/environment';
 import { IApiResponse } from '@shared/models/api-response';
@@ -25,16 +25,14 @@ export class LotService {
     private errorHandlerService: ErrorHandlerService
   ) {}
 
-  list$(): Observable<ILot[]> {
-    return this.refresh$.pipe(
-      switchMap(() => this.applicationService.workingOrganization$),
-      switchMap((org) => {
-        const organizationId = org?.organizationId ?? 0;
-        if (organizationId <= 0) {
+  list$(organizationId$: Observable<number>, farmId$: Observable<number>): Observable<ILot[]> {
+    return combineLatest([this.refresh$, organizationId$, farmId$]).pipe(
+      switchMap(([, organizationId, farmId]) => {
+        if (organizationId <= 0 || farmId <= 0) {
           return of([] as ILot[]);
         }
         return this.http
-          .get<IApiResponse<ILot[]>>(`${this.url}/${organizationId}/0`)
+          .get<IApiResponse<ILot[]>>(`${this.url}/${organizationId}/0`, { params: { farmId } })
           .pipe(
             map((data) => data.result ?? []),
             catchError(this.errorHandlerService.handleError)

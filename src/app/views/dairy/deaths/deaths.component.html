@@ -6,7 +6,7 @@
           #grid
           [dataSource]="deaths$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -30,7 +30,7 @@
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
           <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="deathDate" [enabled]="formEnabled"></ejs-datepicker>
-          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="animals" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="animals" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled && !fixedAnimalId"></ejs-dropdownlist>
           <ejs-textbox placeholder="Motivo" floatLabelType="Auto" formControlName="reason" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="formEnabled"></ejs-textbox>
           <div class="dairy-edit-panel__actions" *ngIf="formEnabled">

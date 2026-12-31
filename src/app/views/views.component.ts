@@ -16,15 +16,13 @@ import {
 } from '@fortawesome/free-regular-svg-icons';
 import MenuJson from '@assets/json/menu.json';
 import { User } from '@shared/models/User';
-import { IUserOrganizationInfo } from '@shared/models/authenticated-response.model';
 import { ApplicationService } from '@shared/services/applicattionService';
-import { HttpClient } from '@angular/common/http';
 import { environment } from '@environments/environment';
-import { IApiResponse } from '@shared/models/api-response';
 import { take } from 'rxjs';
-import { filter } from 'rxjs/operators';
+import { filter, skip } from 'rxjs/operators';
 import { SessionService } from '@shared/services/session.service';
-import { sessionPrinterLabel } from '@shared/models/user-session';
+import { IWorkingFarm, IWorkingOrganization } from '@shared/models/farm';
+import { ChangeEventArgs } from '@syncfusion/ej2-angular-dropdowns';
 import {
   LlionThemeId,
   ThemeService,
@@ -66,8 +64,17 @@ export class ViewsComponent implements OnInit {
   fiscalPrinterLabel = '';
   menuItems: MenuItemModel[] = [];
   theme: LlionThemeId = 'violet';
+  organizations: IWorkingOrganization[] = this.user?.organizations ?? [];
+  farms: IWorkingFarm[] = this.user?.farms ?? [];
+  workingOrganizationId: number | null = this.user?.workingOrganizationId ?? null;
+  workingFarmId: number | null = this.user?.workingFarmId ?? null;
+  organizationFields = { text: 'name', value: 'organizationId' };
+  farmFields = { text: 'label', value: 'farmId' };
+  farmOptions: (IWorkingFarm & { label: string })[] = [];
 
-  public data: any[] = MenuJson;
+  public data: any[] = (MenuJson as any[]).filter(
+    (node) => !node.adminOnly || this.user?.role === 'SystemAdmin'
+  );
 
   public field: object = {
     dataSource: this.data,
@@ -83,8 +90,7 @@ export class ViewsComponent implements OnInit {
     private router: Router,
     private applicationService: ApplicationService,
     private sessionService: SessionService,
-    private themeService: ThemeService,
-    private http: HttpClient
+    private themeService: ThemeService
   ) {
     enableRipple(true);
     this.theme = this.themeService.theme;
@@ -97,7 +103,7 @@ export class ViewsComponent implements OnInit {
     this.themeService.theme$.subscribe((theme) => {
       this.theme = theme;
     });
-    this.restoreWorkingOrganization();
+    this.restoreWorkingContext();
     this.restoreWorkingSession();
     this.buildUserMenu();
 
@@ -115,55 +121,75 @@ export class ViewsComponent implements OnInit {
       .subscribe((event) => this.syncRootTitle(event.urlAfterRedirects));
   }
 
-  private restoreWorkingOrganization(): void {
-    const storedName =
-      this.user?.workingOrganizationName ||
-      this.user?.defaultOrganizationName ||
-      '';
-    const storedId =
-      this.user?.workingOrganizationId ||
-      this.user?.defaultOrganizationId ||
-      0;
+  /** Empresa + finca de trabajo: solo las asignadas al usuario (SystemAdmin: todas). */
+  private restoreWorkingContext(): void {
+    this.applicationService.setAvailableContext(this.organizations, this.farms);
+    this.applyContext(this.workingOrganizationId, this.workingFarmId);
 
-    if (storedId > 0) {
-      this.applicationService.setWorkingOrganization(storedId, storedName);
-      this.workingOrganizationName = storedName;
-      return;
-    }
-
-    if (!this.user?.username) {
-      return;
-    }
-
-    this.http
-      .get<IApiResponse<IUserOrganizationInfo[]>>(
-        `${environment.API_URL}user/organizationsByName/${encodeURIComponent(
-          this.user.username
-        )}`
-      )
-      .pipe(take(1))
-      .subscribe({
-        next: (response) => {
-          const organizations = response.result ?? [];
-          const defaultOrg =
-            organizations.find((o) => o.defaultOrganization) ??
-            organizations[0];
-
-          this.user.organizations = organizations;
-          if (defaultOrg) {
-            this.user.defaultOrganizationId = defaultOrg.organizationId;
-            this.user.defaultOrganizationName = defaultOrg.name;
-            this.user.workingOrganizationId = defaultOrg.organizationId;
-            this.user.workingOrganizationName = defaultOrg.name;
-            localStorage.setItem('currentLlionUser', JSON.stringify(this.user));
-            this.applicationService.setWorkingOrganization(
-              defaultOrg.organizationId,
-              defaultOrg.name
-            );
-          }
-          this.buildUserMenu();
-        },
+    this.applicationService.availableOrganizations$
+      .pipe(skip(1))
+      .subscribe((organizations) => {
+        this.organizations = organizations;
+        this.user.organizations = organizations;
       });
+    this.applicationService.availableFarms$.pipe(skip(1)).subscribe((farms) => {
+      this.farms = farms;
+      this.user.farms = farms;
+      this.applyContext(this.workingOrganizationId, this.workingFarmId);
+    });
+  }
+
+  onOrganizationChange(args: ChangeEventArgs): void {
+    const organizationId = Number(args.value ?? 0);
+    if (!organizationId || organizationId === this.workingOrganizationId) {
+      return;
+    }
+    const preferredFarm =
+      this.user.defaultFarmId &&
+      this.farms.find(
+        (f) => f.farmId === this.user.defaultFarmId && f.organizationId === organizationId
+      );
+    this.applyContext(organizationId, preferredFarm ? preferredFarm.farmId : null);
+  }
+
+  onFarmChange(args: ChangeEventArgs): void {
+    const farmId = Number(args.value ?? 0);
+    if (!farmId || farmId === this.applicationService.workingFarm?.farmId) {
+      return;
+    }
+    this.applyContext(this.workingOrganizationId, farmId);
+  }
+
+  /** Fija empresa y finca juntas; si la finca no es de la empresa, toma la primera de esa empresa. */
+  private applyContext(organizationId: number | null, farmId: number | null): void {
+    const organization =
+      this.organizations.find((o) => o.organizationId === organizationId) ??
+      this.organizations.find((o) => o.organizationId === this.user.defaultOrganizationId) ??
+      this.organizations[0] ??
+      null;
+    const companyFarms = this.farms.filter(
+      (f) => f.organizationId === organization?.organizationId
+    );
+    const farm =
+      companyFarms.find((f) => f.farmId === farmId) ?? companyFarms[0] ?? null;
+
+    this.workingOrganizationId = organization?.organizationId ?? null;
+    this.workingFarmId = farm?.farmId ?? null;
+    this.farmOptions = companyFarms.map((f) => ({ ...f, label: `${f.code} · ${f.name}` }));
+
+    this.user.workingOrganizationId = organization?.organizationId;
+    this.user.workingOrganizationName = organization?.name;
+    this.user.workingFarmId = farm?.farmId;
+    localStorage.setItem('currentLlionUser', JSON.stringify(this.user));
+
+    const current = this.applicationService.workingFarm;
+    const currentOrg = this.applicationService.workingOrganization;
+    if (
+      current?.farmId !== farm?.farmId ||
+      currentOrg?.organizationId !== organization?.organizationId
+    ) {
+      this.applicationService.setWorkingContext(organization, farm);
+    }
   }
 
   private restoreWorkingSession(): void {
@@ -184,103 +210,13 @@ export class ViewsComponent implements OnInit {
     }
   }
 
-  private persistUserSession(
-    sessionId: number,
-    machineName: string,
-    fiscalPrinterId: number,
-    fiscalPrinterCode: string | undefined,
-    fiscalPrinterLabel: string
-  ): void {
-    this.user.sessionId = sessionId;
-    this.user.machineName = machineName;
-    this.user.fiscalPrinterId = fiscalPrinterId;
-    this.user.fiscalPrinterCode = fiscalPrinterCode;
-    this.user.fiscalPrinterLabel = fiscalPrinterLabel;
-    localStorage.setItem('currentLlionUser', JSON.stringify(this.user));
-    this.applicationService.setWorkingSession(
-      sessionId,
-      machineName,
-      fiscalPrinterId,
-      fiscalPrinterLabel
-    );
-    this.sessionService.storeMachineName(machineName);
-    const organizationId = this.user.workingOrganizationId ?? 0;
-    if (organizationId) {
-      this.sessionService.storePrinterId(organizationId, fiscalPrinterId);
-      this.sessionService.storeOrganizationId(organizationId);
-    }
-  }
-
-  private bindSessionForOrganization(organizationId: number): void {
-    const userId = this.user?.userId ?? 0;
-    const machineName =
-      this.user?.machineName || this.sessionService.getStoredMachineName();
-
-    if (!userId || !organizationId || !machineName) {
-      return;
-    }
-
-    this.sessionService
-      .getFiscalPrinters(organizationId)
-      .pipe(take(1))
-      .subscribe((printers) => {
-        this.sessionService
-          .getLastSession(userId, organizationId)
-          .pipe(take(1))
-          .subscribe((lastSession) => {
-            const storedPrinterId =
-              this.sessionService.getStoredPrinterId(organizationId);
-            const fiscalPrinterId =
-              lastSession?.fiscalPrinterId ||
-              storedPrinterId ||
-              printers[0]?.fiscalPrinterId ||
-              0;
-
-            if (!fiscalPrinterId) {
-              return;
-            }
-
-            this.sessionService
-              .openSession({
-                userId,
-                organizationId,
-                machineName,
-                fiscalPrinterId,
-              })
-              .pipe(take(1))
-              .subscribe((session) => {
-                this.persistUserSession(
-                  session.sessionId,
-                  session.machineName,
-                  session.fiscalPrinterId,
-                  session.fiscalPrinterCode,
-                  sessionPrinterLabel(session)
-                );
-              });
-          });
-      });
-  }
-
   private buildUserMenu(): void {
-    const organizations = this.user?.organizations ?? [];
-    const orgMenuItems: MenuItemModel[] = organizations.map((org) => ({
-      id: `org-${org.organizationId}`,
-      text: org.name,
-    }));
-
     this.menuItems = [
       {
         id: 'menuHeadItem',
         text: this.user?.username,
         iconCss: 'll-test-account',
-        items: [
-          { text: 'account Settings', iconCss: 'll-edit-account' },
-          {
-            id: 'menuOrganizations',
-            text: 'organizaciones',
-            items: orgMenuItems,
-          },
-        ],
+        items: [{ text: 'mi cuenta', iconCss: 'll-edit-account' }],
       },
       { text: 'log out', iconCss: 'll-exit' },
     ];
@@ -303,18 +239,6 @@ export class ViewsComponent implements OnInit {
       case '01':
       case '01-01':
         this.router.navigate(['/']);
-        break;
-      case '02-01':
-        this.router.navigate(['/dairy/sectors']);
-        break;
-      case '02-02':
-        this.router.navigate(['/dairy/pastures']);
-        break;
-      case '02-03':
-        this.router.navigate(['/dairy/lots']);
-        break;
-      case '02-04':
-        this.router.navigate(['/dairy/breeds']);
         break;
       case '02-05':
         this.router.navigate(['/dairy/animals']);
@@ -340,6 +264,12 @@ export class ViewsComponent implements OnInit {
       case '07-03':
         this.router.navigate(['/dairy/deaths']);
         break;
+      case '08-01':
+        this.router.navigate(['/control/company']);
+        break;
+      case '08-02':
+        this.router.navigate(['/control/users']);
+        break;
       default:
         break;
     }
@@ -355,6 +285,12 @@ export class ViewsComponent implements OnInit {
     }
     if (path.startsWith('/dairy/')) {
       this.title = path.replace('/dairy/', '').replace('-', ' ');
+    } else if (path === '/control/company') {
+      this.title = 'control de gestión | empresas';
+    } else if (path === '/control/users') {
+      this.title = 'control de gestión | usuarios';
+    } else if (path === '/account') {
+      this.title = 'mi cuenta';
     }
   }
 
@@ -430,25 +366,9 @@ export class ViewsComponent implements OnInit {
     const text = (args.item.text ?? '').toLowerCase();
     if (text === 'log out') {
       this.logout();
-      return;
-    }
-
-    const itemId = args.item.id ?? '';
-    if (itemId.startsWith('org-')) {
-      const organizationId = Number(itemId.replace('org-', ''));
-      const organization = (this.user.organizations ?? []).find(
-        (o) => o.organizationId === organizationId
-      );
-      if (organization) {
-        this.user.workingOrganizationId = organization.organizationId;
-        this.user.workingOrganizationName = organization.name;
-        localStorage.setItem('currentLlionUser', JSON.stringify(this.user));
-        this.applicationService.setWorkingOrganization(
-          organization.organizationId,
-          organization.name
-        );
-        this.bindSessionForOrganization(organization.organizationId);
-      }
+    } else if (text === 'mi cuenta') {
+      this.router.navigate(['/account']);
+      this.title = 'mi cuenta';
     }
   }
 
@@ -462,6 +382,8 @@ export class ViewsComponent implements OnInit {
 
   private clearClientSession(): void {
     this.applicationService.clearWorkingSession();
+    this.applicationService.setWorkingContext(null, null);
+    this.applicationService.setAvailableContext([], []);
     localStorage.removeItem('jwt');
     localStorage.removeItem('currentLlionUser');
     localStorage.removeItem('currentUser');

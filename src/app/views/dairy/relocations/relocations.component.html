@@ -6,7 +6,7 @@
           #grid
           [dataSource]="relocations$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -33,7 +33,7 @@
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
           <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="relocationDate" [enabled]="formEnabled"></ejs-datepicker>
-          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled && !fixedAnimalId"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Potrero origen" floatLabelType="Auto" formControlName="fromPastureId" [dataSource]="(pastures$ | async)!" [fields]="pastureFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Potrero destino *" floatLabelType="Auto" formControlName="toPastureId" [dataSource]="(pastures$ | async)!" [fields]="pastureFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Lote origen" floatLabelType="Auto" formControlName="fromLotId" [dataSource]="(lots$ | async)!" [fields]="lotFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>

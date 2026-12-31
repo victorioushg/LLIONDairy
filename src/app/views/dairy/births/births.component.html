@@ -33,7 +33,7 @@
           <ejs-dropdownlist placeholder="Madre" floatLabelType="Auto" formControlName="motherId" [dataSource]="(females$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Padre (opcional)" floatLabelType="Auto" formControlName="fatherId" [dataSource]="(males$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Cría registrada (opcional)" floatLabelType="Auto" formControlName="calfAnimalId" [dataSource]="(calves$ | async)!" [fields]="animalFields" [allowFiltering]="true" [showClearButton]="true" [enabled]="formEnabled"></ejs-dropdownlist>
-          <ejs-numerictextbox placeholder="N° crías" floatLabelType="Auto" formControlName="calvesCount" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="N° crías" floatLabelType="Auto" formControlName="calvesCount" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
           <ejs-textbox placeholder="Facilidad" floatLabelType="Auto" formControlName="ease" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>
           <div class="dairy-edit-panel__actions" *ngIf="formEnabled">

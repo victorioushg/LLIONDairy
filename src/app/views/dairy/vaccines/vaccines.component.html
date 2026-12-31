@@ -29,9 +29,9 @@
           {{ formEnabled ? (selected?.vaccineId ? 'editar vacuna' : 'nueva vacuna') : 'vacuna' }}
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
-          <ejs-textbox placeholder="Código *" floatLabelType="Auto" formControlName="code" [enabled]="formEnabled"></ejs-textbox>
+          <ejs-textbox placeholder="Código (automático)" floatLabelType="Auto" [value]="form.get('code')?.value" [readonly]="true" [enabled]="false"></ejs-textbox>
           <ejs-textbox placeholder="Nombre *" floatLabelType="Auto" formControlName="name" [enabled]="formEnabled"></ejs-textbox>
-          <ejs-numerictextbox placeholder="Días de retiro" floatLabelType="Auto" formControlName="withdrawalDays" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="Días de retiro" floatLabelType="Auto" formControlName="withdrawalDays" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [multiline]="true" [enabled]="formEnabled"></ejs-textbox>
           <div class="dairy-edit-panel__actions" *ngIf="formEnabled">
             <button ejs-button cssClass="e-primary" type="submit">Guardar</button>

@@ -25,6 +25,26 @@
           (click)="setTheme('blue')"
         ></button>
       </li>
+      <li class="header-style float-right farm-switch" *ngIf="organizations.length">
+        <span class="farm-switch__label">Empresa</span>
+        <ejs-dropdownlist
+          [dataSource]="organizations"
+          [fields]="organizationFields"
+          [value]="workingOrganizationId"
+          [allowFiltering]="organizations.length > 8"
+          width="200px"
+          (change)="onOrganizationChange($event)"
+        ></ejs-dropdownlist>
+        <span class="farm-switch__label">Finca</span>
+        <ejs-dropdownlist
+          [dataSource]="farmOptions"
+          [fields]="farmFields"
+          [value]="workingFarmId"
+          [allowFiltering]="farmOptions.length > 8"
+          width="200px"
+          (change)="onFarmChange($event)"
+        ></ejs-dropdownlist>
+      </li>
       <li class="header-style float-right">
         <ejs-menu
           #menu

@@ -32,7 +32,7 @@
           <ejs-datepicker placeholder="Fecha" floatLabelType="Auto" formControlName="palpationDate" [enabled]="formEnabled"></ejs-datepicker>
           <ejs-dropdownlist placeholder="Hembra" floatLabelType="Auto" formControlName="animalId" [dataSource]="(females$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Resultado" floatLabelType="Auto" formControlName="result" [dataSource]="resultOptions" [fields]="optionFields" [enabled]="formEnabled"></ejs-dropdownlist>
-          <ejs-numerictextbox placeholder="Días preñez" floatLabelType="Auto" formControlName="daysPregnant" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
+          <ejs-numerictextbox [showSpinButton]="false" placeholder="Días preñez" floatLabelType="Auto" formControlName="daysPregnant" format="n0" [enabled]="formEnabled"></ejs-numerictextbox>
           <ejs-datepicker placeholder="Parto esperado" floatLabelType="Auto" formControlName="expectedCalvingDate" [enabled]="formEnabled"></ejs-datepicker>
           <ejs-textbox placeholder="Técnico" floatLabelType="Auto" formControlName="technician" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Notas" floatLabelType="Auto" formControlName="notes" [enabled]="formEnabled"></ejs-textbox>

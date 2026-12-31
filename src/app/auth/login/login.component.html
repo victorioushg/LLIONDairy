@@ -22,27 +22,25 @@
       >
       </ejs-textbox>
 
-      @if (requiresPassword) {
+      <div class="password-field">
         <ejs-textbox
           placeholder="Contraseña"
           floatLabelType="Auto"
           formControlName="password"
-          type="password"
-          autocomplete="current-password"
+          [type]="showPassword ? 'text' : 'password'"
           required
         >
         </ejs-textbox>
-      }
-
-      <ejs-textbox
-        placeholder="Organization Id"
-        showClearButton="true"
-        floatLabelType="Auto"
-        formControlName="organizationId"
-        type="number"
-        required
-      >
-      </ejs-textbox>
+        <button
+          type="button"
+          class="password-toggle"
+          [attr.aria-label]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          [title]="showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+          (click)="showPassword = !showPassword"
+        >
+          <fa-icon [icon]="showPassword ? faEyeSlash : faEye"></fa-icon>
+        </button>
+      </div>
 
       <button
         ejs-button
@@ -52,11 +50,14 @@
       >
         Entrar
       </button>
-      @if (!requiresPassword) {
-        <p class="login-hint">
-          Desarrollo: obtiene JWT desde <code>/api/DevToken</code> de LLIONDairyAPI.
-        </p>
-      }
+      <button
+        type="button"
+        class="login-link"
+        (click)="goToChangePassword()"
+      >
+        Cambiar contraseña
+      </button>
+      <p class="login-hint" *ngIf="loginError">{{ loginError }}</p>
     </form>
   </div>
 </div>

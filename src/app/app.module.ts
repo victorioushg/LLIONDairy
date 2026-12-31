@@ -19,9 +19,11 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { ToastService } from './shared/services/toastService';
 import { HttpErrorInterceptor } from './http-error.interceptor';
 import { LoadingInterceptor } from '@shared/Interceptors/loading.interceptor';
+import { FarmInterceptor } from '@shared/Interceptors/farm.interceptor';
 import { SpinnerService } from '@shared/services/spinner.service';
 import { ROUTES } from './_routes';
 import { LoginComponent } from '@auth/login/login.component';
+import { ChangePasswordComponent } from '@auth/change-password/change-password.component';
 import { AppComponent } from './app.component';
 import { BrowserModule } from '@angular/platform-browser';
 import { ErrorHandlerService } from '@shared/services/errorHandlerService';
@@ -34,6 +36,7 @@ export function tokenGetter() {
   declarations: [
     AppComponent,
     LoginComponent,
+    ChangePasswordComponent,
   ],
   imports: [
     BrowserModule,
@@ -69,6 +72,7 @@ export function tokenGetter() {
     ToastService,
     SpinnerService,
     ErrorHandlerService,
+    { provide: HTTP_INTERCEPTORS, useClass: FarmInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: LoadingInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: HttpErrorInterceptor, multi: true },
   ],

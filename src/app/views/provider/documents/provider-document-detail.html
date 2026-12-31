@@ -145,6 +145,7 @@
       </div>
       <div class="col-md-3" *ngIf="config.showCreditTerm">
         <ejs-numerictextbox
+          [showSpinButton]="false"
           placeholder="Plazo (días)"
           floatLabelType="Always"
           formControlName="creditTerm"
@@ -283,24 +284,24 @@
               <ejs-textbox name="taxCode" [(ngModel)]="lineData.taxCode" placeholder="IVA" floatLabelType="Always"></ejs-textbox>
             </div>
             <div class="col-md-3">
-              <ejs-numerictextbox name="quantity" [(ngModel)]="lineData.quantity" placeholder="Cantidad" floatLabelType="Always" format="n3" [decimals]="3"></ejs-numerictextbox>
+              <ejs-numerictextbox [showSpinButton]="false" name="quantity" [(ngModel)]="lineData.quantity" placeholder="Cantidad" floatLabelType="Always" format="n3" [decimals]="3"></ejs-numerictextbox>
             </div>
             <div class="col-md-3">
               <ejs-textbox name="unit" [(ngModel)]="lineData.unit" placeholder="UND" floatLabelType="Always"></ejs-textbox>
             </div>
             <div class="col-md-3">
-              <ejs-numerictextbox name="costByUnit" [(ngModel)]="lineData.costByUnit" placeholder="Costo unitario" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+              <ejs-numerictextbox [showSpinButton]="false" name="costByUnit" [(ngModel)]="lineData.costByUnit" placeholder="Costo unitario" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
             </div>
           </div>
           <div class="row">
             <div class="col-md-4">
-              <ejs-numerictextbox name="merchandiseDiscountPct" [(ngModel)]="lineMerchDiscPct" placeholder="Desc. Art. %" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+              <ejs-numerictextbox [showSpinButton]="false" name="merchandiseDiscountPct" [(ngModel)]="lineMerchDiscPct" placeholder="Desc. Art. %" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
             </div>
             <div class="col-md-4">
-              <ejs-numerictextbox name="vendorDiscountPct" [(ngModel)]="lineVendorDiscPct" placeholder="Desc. Pro. %" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+              <ejs-numerictextbox [showSpinButton]="false" name="vendorDiscountPct" [(ngModel)]="lineVendorDiscPct" placeholder="Desc. Pro. %" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
             </div>
             <div class="col-md-4" *ngIf="config.showAcceptanceRate; else typeRow">
-              <ejs-numerictextbox name="acceptancePct" [(ngModel)]="lineAcceptancePct" placeholder="% aceptación" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+              <ejs-numerictextbox [showSpinButton]="false" name="acceptancePct" [(ngModel)]="lineAcceptancePct" placeholder="% aceptación" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
             </div>
             <ng-template #typeRow>
               <div class="col-md-4">
@@ -352,13 +353,13 @@
                   </div>
                   <div class="row">
                     <div class="col-md-4">
-                      <ejs-numerictextbox name="discountRatePct" [(ngModel)]="discountRatePct" placeholder="% descuento" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+                      <ejs-numerictextbox [showSpinButton]="false" name="discountRatePct" [(ngModel)]="discountRatePct" placeholder="% descuento" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
                     </div>
                     <div class="col-md-4">
-                      <ejs-numerictextbox name="totalDiscount" [(ngModel)]="discountData.totalDiscount" placeholder="Descuento" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+                      <ejs-numerictextbox [showSpinButton]="false" name="totalDiscount" [(ngModel)]="discountData.totalDiscount" placeholder="Descuento" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
                     </div>
                     <div class="col-md-4">
-                      <ejs-numerictextbox name="subtotal" [(ngModel)]="discountData.subtotal" placeholder="Subtotal" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
+                      <ejs-numerictextbox [showSpinButton]="false" name="subtotal" [(ngModel)]="discountData.subtotal" placeholder="Subtotal" floatLabelType="Always" format="n2" [decimals]="2"></ejs-numerictextbox>
                     </div>
                   </div>
                 </div>

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { HomeComponent } from '@views/home/home';
 import { ViewsComponent } from '@views/views.component';
+import { AdminGuard } from '@auth/guard/admin.guard';
 
 export const ROUTES: Routes = [
   {
@@ -12,30 +13,47 @@ export const ROUTES: Routes = [
         component: HomeComponent,
       },
       {
-        path: 'dairy/sectors',
-        loadChildren: () =>
-          import('@views/dairy/sectors/sectors.module').then(
-            (m) => m.SectorsModule
+        path: 'control/company',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('@views/control/company/company.component').then(
+            (m) => m.CompanyComponent
           ),
+      },
+      {
+        path: 'control/users',
+        canActivate: [AdminGuard],
+        loadComponent: () =>
+          import('@views/control/users/users.component').then(
+            (m) => m.UsersComponent
+          ),
+      },
+      {
+        path: 'account',
+        loadComponent: () =>
+          import('@views/account/account.component').then(
+            (m) => m.AccountComponent
+          ),
+      },
+      {
+        path: 'dairy/sectors',
+        redirectTo: 'control/company',
+        pathMatch: 'full',
       },
       {
         path: 'dairy/pastures',
-        loadChildren: () =>
-          import('@views/dairy/pastures/pastures.module').then(
-            (m) => m.PasturesModule
-          ),
+        redirectTo: 'control/company',
+        pathMatch: 'full',
       },
       {
         path: 'dairy/lots',
-        loadChildren: () =>
-          import('@views/dairy/lots/lots.module').then((m) => m.LotsModule),
+        redirectTo: 'control/company',
+        pathMatch: 'full',
       },
       {
         path: 'dairy/breeds',
-        loadChildren: () =>
-          import('@views/dairy/breeds/breeds.module').then(
-            (m) => m.BreedsModule
-          ),
+        redirectTo: 'control/company',
+        pathMatch: 'full',
       },
       {
         path: 'dairy/animals',

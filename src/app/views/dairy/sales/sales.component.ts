@@ -2,25 +2,45 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
+  Input,
   OnInit,
+  Output,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
+  GridAllModule,
   GridComponent,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import {
+  NumericTextBoxModule,
+  TextBoxModule,
+} from '@syncfusion/ej2-angular-inputs';
+import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
-import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
+import {
+  ClickEventArgs,
+  ToolbarModule,
+} from '@syncfusion/ej2-angular-navigations';
 import { ISale } from './sale.model';
 import { SaleService } from './sale.service';
 import { IAnimal } from '../animals/animal.model';
@@ -30,10 +50,31 @@ import { IAnimal } from '../animals/animal.model';
   templateUrl: './sales.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    NumericTextBoxModule,
+    DropDownListModule,
+    DatePickerModule,
+    ButtonModule,
+  ],
 })
 export class SalesComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  /** Cuando es > 0 la pantalla muestra y registra solo las ventas de ese animal. */
+  @Input() set animalId(value: number | null | undefined) {
+    this.animalId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() animalCode: string | null | undefined = null;
+  @Input() gridHeight: number | null = null;
+  @Output() changed = new EventEmitter<void>();
 
   sales$!: Observable<ISale[]>;
   form!: FormGroup;
@@ -49,6 +90,11 @@ export class SalesComponent implements OnInit {
     { text: 'USD', value: 'USD' },
   ];
   animals: IAnimal[] = [];
+  private readonly animalId$ = new BehaviorSubject<number>(0);
+
+  get fixedAnimalId(): number {
+    return this.animalId$.value;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -76,7 +122,11 @@ export class SalesComponent implements OnInit {
       reason: [''],
       notes: [''],
     });
-    this.sales$ = this.api.list$();
+    this.sales$ = combineLatest([this.api.list$(), this.animalId$]).pipe(
+      map(([rows, animalId]) =>
+        animalId > 0 ? rows.filter((r) => r.animalId === animalId) : rows
+      )
+    );
     this.api.animals$().subscribe((rows) => {
       this.animals = rows;
       this.ensureSelectedAnimal();
@@ -120,10 +170,8 @@ export class SalesComponent implements OnInit {
     const row = args.rowData as ISale;
     if (args.commandColumn?.type === 'Delete' && row?.saleId) {
       this.api.delete(row.saleId).subscribe(() => {
-        this.api.animals$().subscribe((rows) => {
-          this.animals = rows;
-          this.cdr.markForCheck();
-        });
+        this.reloadAnimals();
+        this.changed.emit();
       });
       this.resetForm(false);
     }
@@ -151,11 +199,9 @@ export class SalesComponent implements OnInit {
       saleDate: this.toDateOnly(raw.saleDate),
     };
     this.api.save(payload).subscribe(() => {
-      this.api.animals$().subscribe((rows) => {
-        this.animals = rows;
-        this.cdr.markForCheck();
-      });
+      this.reloadAnimals();
       this.resetForm(false);
+      this.changed.emit();
     });
   }
 
@@ -166,6 +212,14 @@ export class SalesComponent implements OnInit {
     } else {
       this.resetForm(false);
     }
+  }
+
+  private reloadAnimals(): void {
+    this.api.animals$().subscribe((rows) => {
+      this.animals = rows;
+      this.ensureSelectedAnimal();
+      this.cdr.markForCheck();
+    });
   }
 
   private patchRow(row: ISale): void {
@@ -191,7 +245,10 @@ export class SalesComponent implements OnInit {
         animalId,
         organizationId:
           this.applicationService.workingOrganization?.organizationId ?? 0,
-        code: this.selected?.animalCode || `Animal ${animalId}`,
+        code:
+          this.selected?.animalCode ||
+          (animalId === this.fixedAnimalId ? this.animalCode : null) ||
+          `Animal ${animalId}`,
         sex: 0,
         entryType: 0,
         pastureId: null,
@@ -201,20 +258,7 @@ export class SalesComponent implements OnInit {
   }
 
   private startCreate(): void {
-    this.selected = null;
-    this.form.reset({
-      saleId: 0,
-      animalId: null,
-      saleDate: new Date(),
-      buyerName: '',
-      weightKg: null,
-      price: null,
-      currency: 'DOP',
-      reason: '',
-      notes: '',
-    });
-    this.grid?.clearSelection();
-    this.setFormEnabled(true);
+    this.resetForm(true);
   }
 
   private startEdit(): void {
@@ -233,7 +277,7 @@ export class SalesComponent implements OnInit {
     this.selected = null;
     this.form.reset({
       saleId: 0,
-      animalId: null,
+      animalId: this.fixedAnimalId || null,
       saleDate: new Date(),
       buyerName: '',
       weightKg: null,
@@ -242,6 +286,7 @@ export class SalesComponent implements OnInit {
       reason: '',
       notes: '',
     });
+    this.ensureSelectedAnimal();
     this.grid?.clearSelection();
     this.setFormEnabled(enable);
   }
@@ -250,6 +295,9 @@ export class SalesComponent implements OnInit {
     this.formEnabled = enabled;
     if (enabled) {
       this.form.enable({ emitEvent: false });
+      if (this.fixedAnimalId) {
+        this.form.get('animalId')?.disable({ emitEvent: false });
+      }
     } else {
       this.form.disable({ emitEvent: false });
     }

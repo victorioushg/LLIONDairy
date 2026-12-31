@@ -6,7 +6,7 @@
           #grid
           [dataSource]="vaccinations$ | async"
           [toolbar]="toolbar"
-          [height]="screenHeight"
+          [height]="gridHeight || screenHeight"
           (toolbarClick)="onToolbarClick($event)"
           (rowSelected)="onRowSelected($event)"
           (recordDoubleClick)="onRecordDoubleClick($event)"
@@ -32,7 +32,7 @@
         </h5>
         <form [formGroup]="form" (ngSubmit)="save()">
           <ejs-datepicker placeholder="Fecha *" floatLabelType="Auto" formControlName="vaccinationDate" [enabled]="formEnabled"></ejs-datepicker>
-          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
+          <ejs-dropdownlist placeholder="Animal *" floatLabelType="Auto" formControlName="animalId" [dataSource]="(animals$ | async)!" [fields]="animalFields" [allowFiltering]="true" [enabled]="formEnabled && !fixedAnimalId"></ejs-dropdownlist>
           <ejs-dropdownlist placeholder="Vacuna *" floatLabelType="Auto" formControlName="vaccineId" [dataSource]="(vaccines$ | async)!" [fields]="vaccineFields" [allowFiltering]="true" [enabled]="formEnabled"></ejs-dropdownlist>
           <ejs-textbox placeholder="Dosis" floatLabelType="Auto" formControlName="dose" [enabled]="formEnabled"></ejs-textbox>
           <ejs-textbox placeholder="Nro. lote" floatLabelType="Auto" formControlName="lotNumber" [enabled]="formEnabled"></ejs-textbox>

@@ -51,6 +51,7 @@
         <div class="row">
           <div class="col-md-6">
             <ejs-numerictextbox
+              [showSpinButton]="false"
               [value]="selected.quantity"
               placeholder="Cantidad"
               floatLabelType="Always"
@@ -60,6 +61,7 @@
           </div>
           <div class="col-md-6">
             <ejs-numerictextbox
+              [showSpinButton]="false"
               [(ngModel)]="deliverQty"
               placeholder="Entregar"
               floatLabelType="Always"

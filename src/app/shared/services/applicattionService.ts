@@ -4,6 +4,7 @@ import { environment } from '@environments/environment';
 import {
   BehaviorSubject,
   catchError,
+  distinctUntilChanged,
   EMPTY,
   map,
   Observable,
@@ -11,6 +12,7 @@ import {
   Subject,
   tap,
 } from 'rxjs';
+import { IUserContext, IWorkingFarm, IWorkingOrganization } from '../models/farm';
 import { IApiResponse } from '../models/api-response';
 import { IAppEntity } from '../models/entity';
 import '@lib/string';
@@ -46,20 +48,79 @@ export class ApplicationService {
     })
   );
 
-  // Working organization (empresa de trabajo)
-  private workingOrganizationSource = new BehaviorSubject<{
-    organizationId: number;
-    name: string;
-  } | null>(null);
-  workingOrganization$ = this.workingOrganizationSource.asObservable();
+  // Contexto de trabajo: empresa + finca activas. Se cambian juntas para que los listados
+  // nunca pidan datos con una finca de otra empresa. Los GET llevan farmId (FarmInterceptor).
+  private workingContextSource = new BehaviorSubject<{
+    organization: { organizationId: number; name: string } | null;
+    farm: IWorkingFarm | null;
+  }>({ organization: null, farm: null });
+
+  workingFarm$ = this.workingContextSource.pipe(
+    map((context) => context.farm),
+    distinctUntilChanged()
+  );
+
+  /** Re-emite al cambiar la finca activa para que los listados se recarguen con la nueva finca. */
+  workingOrganization$ = this.workingContextSource.pipe(
+    map((context) => context.organization)
+  );
 
   setWorkingOrganization(organizationId: number, name: string) {
-    // Working company (header/login) is separate from page selection used by child grids.
-    this.workingOrganizationSource.next({ organizationId, name });
+    this.workingContextSource.next({
+      ...this.workingContextSource.value,
+      organization: { organizationId, name },
+    });
   }
 
   get workingOrganization() {
-    return this.workingOrganizationSource.value;
+    return this.workingContextSource.value.organization;
+  }
+
+  setWorkingFarm(farm: IWorkingFarm | null) {
+    this.workingContextSource.next({ ...this.workingContextSource.value, farm });
+  }
+
+  setWorkingContext(organization: IWorkingOrganization | null, farm: IWorkingFarm | null) {
+    this.workingContextSource.next({
+      organization: organization
+        ? { organizationId: organization.organizationId, name: organization.name }
+        : null,
+      farm,
+    });
+  }
+
+  get workingFarm() {
+    return this.workingContextSource.value.farm;
+  }
+
+  // Empresas y fincas que el usuario puede seleccionar en la barra superior
+  private availableOrganizationsSource = new BehaviorSubject<IWorkingOrganization[]>([]);
+  availableOrganizations$ = this.availableOrganizationsSource.asObservable();
+
+  private availableFarmsSource = new BehaviorSubject<IWorkingFarm[]>([]);
+  availableFarms$ = this.availableFarmsSource.asObservable();
+
+  setAvailableContext(organizations: IWorkingOrganization[], farms: IWorkingFarm[]) {
+    this.availableOrganizationsSource.next(organizations);
+    this.availableFarmsSource.next(farms);
+  }
+
+  get availableOrganizations() {
+    return this.availableOrganizationsSource.value;
+  }
+
+  get availableFarms() {
+    return this.availableFarmsSource.value;
+  }
+
+  /** Vuelve a leer empresas y fincas del usuario (tras crear/editar empresas, fincas o asignaciones). */
+  refreshAvailableContext(): void {
+    this.http
+      .get<IUserContext>(`${environment.API_URL}Auth/context`)
+      .pipe(catchError(() => EMPTY))
+      .subscribe((context) =>
+        this.setAvailableContext(context.organizations ?? [], context.farms ?? [])
+      );
   }
 
   // Working session (máquina + impresora fiscal)

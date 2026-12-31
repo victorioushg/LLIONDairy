@@ -58,7 +58,7 @@ export class VaccinesComponent implements OnInit {
     ];
     this.form = this.fb.group({
       vaccineId: [0],
-      code: ['', Validators.required],
+      code: [''],
       name: ['', Validators.required],
       withdrawalDays: [null],
       notes: [''],

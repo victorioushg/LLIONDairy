@@ -1,0 +1,49 @@
+.users-panel__farms-title {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.users-panel__hint {
+  margin: 0 0 0.5rem;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.users-panel__password {
+  position: relative;
+
+  ::ng-deep .e-input-group input.e-input {
+    padding-right: 32px;
+  }
+}
+
+.users-panel__password-toggle {
+  position: absolute;
+  right: calc(var(--bs-gutter-x, 1.5rem) * 0.5 + 4px);
+  bottom: 6px;
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  opacity: 0.7;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.users-panel__group {
+  margin-bottom: 0.5rem;
+}
+
+.users-panel__group-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+}
+
+.users-panel__farms {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}

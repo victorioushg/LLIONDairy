@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { BehaviorSubject, Observable, of } from 'rxjs';
+import { BehaviorSubject, Observable, combineLatest, of } from 'rxjs';
 import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { environment } from '@environments/environment';
 import { IApiResponse } from '@shared/models/api-response';
@@ -10,6 +10,7 @@ import { ErrorHandlerService } from '@shared/services/errorHandlerService';
 import { toastType } from '@shared/enums/enums';
 import { IPasture } from './pasture.model';
 import { ISector } from '../sectors/sector.model';
+import { SectorService } from '../sectors/sector.service';
 
 @Injectable({ providedIn: 'root' })
 export class PastureService {
@@ -24,19 +25,18 @@ export class PastureService {
     private http: HttpClient,
     private applicationService: ApplicationService,
     private toastService: ToastService,
-    private errorHandlerService: ErrorHandlerService
+    private errorHandlerService: ErrorHandlerService,
+    private sectorService: SectorService
   ) {}
 
-  list$(): Observable<IPasture[]> {
-    return this.refresh$.pipe(
-      switchMap(() => this.applicationService.workingOrganization$),
-      switchMap((org) => {
-        const organizationId = org?.organizationId ?? 0;
-        if (organizationId <= 0) {
+  list$(organizationId$: Observable<number>, farmId$: Observable<number>): Observable<IPasture[]> {
+    return combineLatest([this.refresh$, organizationId$, farmId$]).pipe(
+      switchMap(([, organizationId, farmId]) => {
+        if (organizationId <= 0 || farmId <= 0) {
           return of([] as IPasture[]);
         }
         return this.http
-          .get<IApiResponse<IPasture[]>>(`${this.url}/${organizationId}/0`)
+          .get<IApiResponse<IPasture[]>>(`${this.url}/${organizationId}/0`, { params: { farmId } })
           .pipe(
             map((data) => data.result ?? []),
             catchError(this.errorHandlerService.handleError)
@@ -45,21 +45,8 @@ export class PastureService {
     );
   }
 
-  sectors$(): Observable<ISector[]> {
-    return this.applicationService.workingOrganization$.pipe(
-      switchMap((org) => {
-        const organizationId = org?.organizationId ?? 0;
-        if (organizationId <= 0) {
-          return of([] as ISector[]);
-        }
-        return this.http
-          .get<IApiResponse<ISector[]>>(`${this.sectorUrl}/${organizationId}/0`)
-          .pipe(
-            map((data) => data.result ?? []),
-            catchError(this.errorHandlerService.handleError)
-          );
-      })
-    );
+  sectors$(organizationId$: Observable<number>, farmId$: Observable<number>): Observable<ISector[]> {
+    return this.sectorService.list$(organizationId$, farmId$);
   }
 
   refresh(): void {

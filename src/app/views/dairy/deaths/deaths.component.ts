@@ -2,25 +2,42 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  EventEmitter,
+  Input,
   OnInit,
+  Output,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
+  GridAllModule,
   GridComponent,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
-import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
+import {
+  ClickEventArgs,
+  ToolbarModule,
+} from '@syncfusion/ej2-angular-navigations';
 import { IDeath } from './death.model';
 import { DeathService } from './death.service';
 import { IAnimal } from '../animals/animal.model';
@@ -30,10 +47,30 @@ import { IAnimal } from '../animals/animal.model';
   templateUrl: './deaths.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    DropDownListModule,
+    DatePickerModule,
+    ButtonModule,
+  ],
 })
 export class DeathsComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  /** Cuando es > 0 la pantalla muestra y registra solo la muerte de ese animal. */
+  @Input() set animalId(value: number | null | undefined) {
+    this.animalId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() animalCode: string | null | undefined = null;
+  @Input() gridHeight: number | null = null;
+  @Output() changed = new EventEmitter<void>();
 
   deaths$!: Observable<IDeath[]>;
   form!: FormGroup;
@@ -44,6 +81,11 @@ export class DeathsComponent implements OnInit {
   formEnabled = false;
   animalFields = { text: 'code', value: 'animalId' };
   animals: IAnimal[] = [];
+  private readonly animalId$ = new BehaviorSubject<number>(0);
+
+  get fixedAnimalId(): number {
+    return this.animalId$.value;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -67,7 +109,11 @@ export class DeathsComponent implements OnInit {
       reason: [''],
       notes: [''],
     });
-    this.deaths$ = this.api.list$();
+    this.deaths$ = combineLatest([this.api.list$(), this.animalId$]).pipe(
+      map(([rows, animalId]) =>
+        animalId > 0 ? rows.filter((r) => r.animalId === animalId) : rows
+      )
+    );
     this.api.animals$().subscribe((rows) => {
       this.animals = rows;
       this.ensureSelectedAnimal();
@@ -111,10 +157,8 @@ export class DeathsComponent implements OnInit {
     const row = args.rowData as IDeath;
     if (args.commandColumn?.type === 'Delete' && row?.deathId) {
       this.api.delete(row.deathId).subscribe(() => {
-        this.api.animals$().subscribe((rows) => {
-          this.animals = rows;
-          this.cdr.markForCheck();
-        });
+        this.reloadAnimals();
+        this.changed.emit();
       });
       this.resetForm(false);
     }
@@ -142,11 +186,9 @@ export class DeathsComponent implements OnInit {
       deathDate: this.toDateOnly(raw.deathDate),
     };
     this.api.save(payload).subscribe(() => {
-      this.api.animals$().subscribe((rows) => {
-        this.animals = rows;
-        this.cdr.markForCheck();
-      });
+      this.reloadAnimals();
       this.resetForm(false);
+      this.changed.emit();
     });
   }
 
@@ -157,6 +199,14 @@ export class DeathsComponent implements OnInit {
     } else {
       this.resetForm(false);
     }
+  }
+
+  private reloadAnimals(): void {
+    this.api.animals$().subscribe((rows) => {
+      this.animals = rows;
+      this.ensureSelectedAnimal();
+      this.cdr.markForCheck();
+    });
   }
 
   private patchRow(row: IDeath): void {
@@ -181,7 +231,10 @@ export class DeathsComponent implements OnInit {
         animalId,
         organizationId:
           this.applicationService.workingOrganization?.organizationId ?? 0,
-        code: this.selected?.animalCode || `Animal ${animalId}`,
+        code:
+          this.selected?.animalCode ||
+          (animalId === this.fixedAnimalId ? this.animalCode : null) ||
+          `Animal ${animalId}`,
         sex: 0,
         entryType: 0,
         pastureId: null,
@@ -191,16 +244,7 @@ export class DeathsComponent implements OnInit {
   }
 
   private startCreate(): void {
-    this.selected = null;
-    this.form.reset({
-      deathId: 0,
-      animalId: null,
-      deathDate: new Date(),
-      reason: '',
-      notes: '',
-    });
-    this.grid?.clearSelection();
-    this.setFormEnabled(true);
+    this.resetForm(true);
   }
 
   private startEdit(): void {
@@ -219,11 +263,12 @@ export class DeathsComponent implements OnInit {
     this.selected = null;
     this.form.reset({
       deathId: 0,
-      animalId: null,
+      animalId: this.fixedAnimalId || null,
       deathDate: new Date(),
       reason: '',
       notes: '',
     });
+    this.ensureSelectedAnimal();
     this.grid?.clearSelection();
     this.setFormEnabled(enable);
   }
@@ -232,6 +277,9 @@ export class DeathsComponent implements OnInit {
     this.formEnabled = enabled;
     if (enabled) {
       this.form.enable({ emitEvent: false });
+      if (this.fixedAnimalId) {
+        this.form.get('animalId')?.disable({ emitEvent: false });
+      }
     } else {
       this.form.disable({ emitEvent: false });
     }

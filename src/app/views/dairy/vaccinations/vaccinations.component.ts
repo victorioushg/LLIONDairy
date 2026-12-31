@@ -2,25 +2,40 @@ import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
   Component,
+  Input,
   OnInit,
   ViewChild,
 } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { CommonModule } from '@angular/common';
+import {
+  FormBuilder,
+  FormGroup,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import {
   CommandClickEventArgs,
   CommandModel,
+  GridAllModule,
   GridComponent,
   RecordDoubleClickEventArgs,
   RowSelectEventArgs,
 } from '@syncfusion/ej2-angular-grids';
-import { Observable } from 'rxjs';
+import { ButtonModule } from '@syncfusion/ej2-angular-buttons';
+import { DatePickerModule } from '@syncfusion/ej2-angular-calendars';
+import { DropDownListModule } from '@syncfusion/ej2-angular-dropdowns';
+import { TextBoxModule } from '@syncfusion/ej2-angular-inputs';
+import { BehaviorSubject, combineLatest, map, Observable } from 'rxjs';
 import DairyToolbar from '@assets/json/dairy-toolbar.json';
 import { withToolbarTitle } from '@shared/utils/grid-toolbar';
 import { contentGridHeight } from '@shared/utils/layout';
 import { ApplicationService } from '@shared/services/applicattionService';
 import { ToastService } from '@shared/services/toastService';
 import { toastType } from '@shared/enums/enums';
-import { ClickEventArgs } from '@syncfusion/ej2-angular-navigations';
+import {
+  ClickEventArgs,
+  ToolbarModule,
+} from '@syncfusion/ej2-angular-navigations';
 import { IVaccination } from './vaccination.model';
 import { VaccinationService } from './vaccination.service';
 import { IVaccine } from '../vaccines/vaccine.model';
@@ -31,10 +46,28 @@ import { IAnimal } from '../animals/animal.model';
   templateUrl: './vaccinations.component.html',
   styleUrls: ['../shared/dairy-crud.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  standalone: false,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    GridAllModule,
+    ToolbarModule,
+    TextBoxModule,
+    DropDownListModule,
+    DatePickerModule,
+    ButtonModule,
+  ],
 })
 export class VaccinationsComponent implements OnInit {
   @ViewChild('grid') grid!: GridComponent;
+
+  /** Cuando es > 0 la pantalla muestra y registra solo las vacunaciones de ese animal. */
+  @Input() set animalId(value: number | null | undefined) {
+    this.animalId$.next(Number(value) || 0);
+    if (this.form) {
+      this.resetForm(false);
+    }
+  }
+  @Input() gridHeight: number | null = null;
 
   vaccinations$!: Observable<IVaccination[]>;
   vaccines$!: Observable<IVaccine[]>;
@@ -48,6 +81,11 @@ export class VaccinationsComponent implements OnInit {
 
   animalFields = { text: 'code', value: 'animalId' };
   vaccineFields = { text: 'name', value: 'vaccineId' };
+  private readonly animalId$ = new BehaviorSubject<number>(0);
+
+  get fixedAnimalId(): number {
+    return this.animalId$.value;
+  }
 
   constructor(
     private fb: FormBuilder,
@@ -74,7 +112,14 @@ export class VaccinationsComponent implements OnInit {
       technician: [''],
       notes: [''],
     });
-    this.vaccinations$ = this.api.list$();
+    this.vaccinations$ = combineLatest([
+      this.api.list$(),
+      this.animalId$,
+    ]).pipe(
+      map(([rows, animalId]) =>
+        animalId > 0 ? rows.filter((r) => r.animalId === animalId) : rows
+      )
+    );
     this.vaccines$ = this.api.vaccines$();
     this.animals$ = this.api.animals$();
     this.setFormEnabled(false);
@@ -164,19 +209,7 @@ export class VaccinationsComponent implements OnInit {
   }
 
   private startCreate(): void {
-    this.selected = null;
-    this.form.reset({
-      vaccinationId: 0,
-      animalId: null,
-      vaccineId: null,
-      vaccinationDate: new Date(),
-      dose: '',
-      lotNumber: '',
-      technician: '',
-      notes: '',
-    });
-    this.grid?.clearSelection();
-    this.setFormEnabled(true);
+    this.resetForm(true);
   }
 
   private startEdit(): void {
@@ -194,7 +227,7 @@ export class VaccinationsComponent implements OnInit {
     this.selected = null;
     this.form.reset({
       vaccinationId: 0,
-      animalId: null,
+      animalId: this.fixedAnimalId || null,
       vaccineId: null,
       vaccinationDate: new Date(),
       dose: '',
@@ -210,6 +243,9 @@ export class VaccinationsComponent implements OnInit {
     this.formEnabled = enabled;
     if (enabled) {
       this.form.enable({ emitEvent: false });
+      if (this.fixedAnimalId) {
+        this.form.get('animalId')?.disable({ emitEvent: false });
+      }
     } else {
       this.form.disable({ emitEvent: false });
     }
